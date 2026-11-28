@@ -950,7 +950,7 @@ class ElementLinkBox(BaseModel):
     id: Annotated[str, Lenient]
     title: Annotated[str, Lenient]
     description: Annotated[str, Lenient]
-    color: Annotated[str, Lenient]
+    color: Annotated[str | None, Lenient] = None
     image: Annotated[str, Lenient]
     content_id: Annotated[str, Field(alias="contentId"), Lenient]
 
@@ -1791,7 +1791,7 @@ class Page(BaseModel):
     )
     title: Annotated[str, Lenient]
     subtitle: Annotated[str, Lenient]
-    image: Annotated[str, Lenient]
+    image: Annotated[str | None, Lenient] = None
     elements: Annotated[
         list[
             Annotated[

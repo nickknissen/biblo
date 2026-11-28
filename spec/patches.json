@@ -3,6 +3,10 @@
     "nullable": true,
     "reason": "GET /branches answers \"address\": null for most of Vejle's branches (2026-11-20)."
   },
+  "ElementLinkBox.color": {
+    "nullable": true,
+    "reason": "Biblo GO's content categories send null for some link boxes' color (2026-11-28)."
+  },
   "ElementMaterialGridAutomatic.description": {
     "nullable": true,
     "reason": "Content categories send null for most material grids (2026-11-20)."
@@ -30,5 +34,9 @@
   "HydratedMaterialGridAutomatic.priority_material_type": {
     "nullable": true,
     "reason": "Content page elements send null for material grids (2026-11-22)."
+  },
+  "Page.image": {
+    "nullable": true,
+    "reason": "Content pages send null for pages without an image (2026-11-28)."
   }
 }
