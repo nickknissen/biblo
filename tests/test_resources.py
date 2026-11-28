@@ -25,6 +25,7 @@ from tests.fake import (
     DIGITAL_LOAN_ID,
     LIBRARY,
     PHYSICAL_LOAN,
+    PHYSICAL_LOAN_IDS,
     PHYSICAL_RECORD,
     RESERVATION,
     RESERVATION_IDS,
@@ -178,14 +179,14 @@ async def test_account_listings_include_physical_items(
     assert reservations[0].claim is not None
 
     fake.reservations["biblo"].append(RESERVATION)
-    fake.loans["mybiblo"].append(PHYSICAL_LOAN)
     reservations = await logged_in.reservations.list()
     assert [(r.id, r.physical is not None) for r in reservations][:2] == [
         ("r-1", False),
         (RESERVATION_IDS[0], True),
     ]
     loans = await logged_in.loans.list()
-    assert [loan.id for loan in loans] == [*DIGITAL_LOAN_IDS, "p-loan-1"]
+    assert [loan.id for loan in loans] == [*DIGITAL_LOAN_IDS, *PHYSICAL_LOAN_IDS]
+    assert {loan.record.material_type.category for loan in loans[3:]} == {"BOOKS"}
 
 
 async def test_an_item_listed_under_both_app_types_appears_once(
@@ -194,14 +195,15 @@ async def test_an_item_listed_under_both_app_types_appears_once(
     fake.reservations["biblo"].append(fake.reservations["mybiblo"][0])
     fake.loans["mybiblo"].append(fake.loans["biblo"][0])
     assert [r.id for r in await logged_in.reservations.list()] == RESERVATION_IDS
-    assert [loan.id for loan in await logged_in.loans.list()] == DIGITAL_LOAN_IDS
+    loans = await logged_in.loans.list()
+    assert [loan.id for loan in loans] == [*DIGITAL_LOAN_IDS, *PHYSICAL_LOAN_IDS]
 
 
-def test_sync_account_listings_include_physical_items(sync_biblo: Biblo, fake: FakeBiblo) -> None:
-    fake.loans["mybiblo"].append(PHYSICAL_LOAN)
+def test_sync_account_listings_include_physical_items(sync_biblo: Biblo) -> None:
     sync_biblo.login("0102031234", "1234")
     assert [r.id for r in sync_biblo.reservations.list()] == RESERVATION_IDS
-    assert [loan.id for loan in sync_biblo.loans.list()] == [*DIGITAL_LOAN_IDS, "p-loan-1"]
+    loans = sync_biblo.loans.list()
+    assert [loan.id for loan in loans] == [*DIGITAL_LOAN_IDS, *PHYSICAL_LOAN_IDS]
 
 
 async def test_a_reservation_with_a_pickup_branch_is_made_as_mit_biblo(

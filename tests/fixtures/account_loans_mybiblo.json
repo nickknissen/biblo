@@ -1,6 +1,95 @@
 {
   "status": 200,
   "body": {
-    "data": []
+    "data": [
+      {
+        "id": "TestLoan000000000004",
+        "loanDate": "2026-11-28T14:22:50.478Z",
+        "dueDate": "2026-12-29T22:59:00.000Z",
+        "isRenewable": false,
+        "record": {
+          "recordId": "870970-basis:62978503",
+          "workId": "work-of:870970-basis:62978481",
+          "title": "Eddie hjælper til",
+          "coverUrl": "https://fbiinfo-present.dbc.dk/images/5_y-lcVzRta1lGTTsI76zg/960px!AUyFFe4gaHbjf6-cj7Pox3T_bWC-tZykpQBG0R0JGIa3MQ",
+          "author": "Thomas Brunstrøm",
+          "publishYear": "2022",
+          "materialType": {
+            "display": "billedbog",
+            "displayWithPronoun": "Denne billedbog",
+            "category": "BOOKS"
+          },
+          "blueTitle": false,
+          "isbn": "9788727000787",
+          "series": true
+        }
+      },
+      {
+        "id": "TestLoan000000000005",
+        "loanDate": "2026-11-28T14:22:50.789Z",
+        "dueDate": "2026-12-29T22:59:00.000Z",
+        "isRenewable": false,
+        "record": {
+          "recordId": "870970-basis:62525762",
+          "workId": "work-of:870970-basis:62525754",
+          "title": "Eddie går hjem fra børnehave",
+          "coverUrl": "https://fbiinfo-present.dbc.dk/images/pJ8gQyqATu-BkSjxbRcfVg/960px!AUxmUdtEbvpKSk5RwYjo59T0wseW_dxGaEuyosYmrqjfvA",
+          "author": "Thomas Brunstrøm",
+          "publishYear": "2022",
+          "materialType": {
+            "display": "billedbog",
+            "displayWithPronoun": "Denne billedbog",
+            "category": "BOOKS"
+          },
+          "blueTitle": false,
+          "isbn": "9788727000763",
+          "series": true
+        }
+      },
+      {
+        "id": "TestLoan000000000006",
+        "loanDate": "2026-11-28T14:22:51.867Z",
+        "dueDate": "2026-12-29T22:59:00.000Z",
+        "isRenewable": false,
+        "record": {
+          "recordId": "870970-basis:142848996",
+          "workId": "work-of:870970-basis:142848996",
+          "title": "Eddie vil have et kæledyr",
+          "coverUrl": "https://fbiinfo-present.dbc.dk/images/mJ5MpIsOSNGT-tgwV0Yv-A/960px!AUyIjh2IruAw-bpQolGvl7So86xtL2gULU6ipbdBmtHROA",
+          "author": "Thomas Brunstrøm",
+          "publishYear": "2026",
+          "materialType": {
+            "display": "billedbog",
+            "displayWithPronoun": "Denne billedbog",
+            "category": "BOOKS"
+          },
+          "blueTitle": false,
+          "isbn": "9788727023274",
+          "series": true
+        }
+      },
+      {
+        "id": "TestLoan000000000007",
+        "loanDate": "2026-11-28T14:22:52.183Z",
+        "dueDate": "2026-12-29T22:59:00.000Z",
+        "isRenewable": false,
+        "record": {
+          "recordId": "870970-basis:141080725",
+          "workId": "work-of:870970-basis:141080725",
+          "title": "Eddie bliver forelsket",
+          "coverUrl": "https://fbiinfo-present.dbc.dk/images/6CYJjoZISjCNcXPp5oOiSQ/960px!AUyjEvHp_vqWhJnYMBDKR6-k9S_kl_YTID1tSAxjn-adXg",
+          "author": "Thomas Brunstrøm",
+          "publishYear": "2025",
+          "materialType": {
+            "display": "billedbog",
+            "displayWithPronoun": "Denne billedbog",
+            "category": "BOOKS"
+          },
+          "blueTitle": false,
+          "isbn": "9788727023250",
+          "series": true
+        }
+      }
+    ]
   }
 }
