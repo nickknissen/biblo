@@ -15,6 +15,7 @@ from tests.fake import (
     DIGITAL_LOAN_ID,
     LIBRARY,
     PHYSICAL_LOAN,
+    PHYSICAL_LOAN_IDS,
     PHYSICAL_RECORD,
     PIN,
     RESERVATION,
@@ -239,7 +240,6 @@ def test_reservations_and_loans_show_physical_items(
     run: Run, fake: FakeBiblo, logged_in: None
 ) -> None:
     fake.reservations["biblo"].append(RESERVATION)
-    fake.loans["mybiblo"].append(PHYSICAL_LOAN)
     code, out, err = run("reservations")
     assert code == 0, err
     assert "Harry Potter" in out
@@ -258,12 +258,18 @@ def test_reservations_and_loans_show_physical_items(
     code, out, err = run("loans")
     assert code == 0, err
     assert "Støj" in out
-    assert "En trykt bog" in out
+    assert "Eddie hjælper til" in out
+    assert "not renewable" in out
 
     code, out, err = run("loans", "--json")
     assert code == 0, err
     ids = [loan["id"] for loan in json.loads(out)]  # by due date
-    assert ids == ["p-loan-1", "TestLoan000000000002", "TestLoan000000000003", DIGITAL_LOAN_ID]
+    assert ids == [
+        "TestLoan000000000002",
+        "TestLoan000000000003",
+        DIGITAL_LOAN_ID,
+        *PHYSICAL_LOAN_IDS,
+    ]
 
 
 @pytest.fixture

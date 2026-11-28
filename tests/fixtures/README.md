@@ -47,12 +47,18 @@ ids, titles, dates, and the library's message texts.
   The borrow's answer is in `account_borrow.json` (`POST account/loans` with `{"recordId": ...}`).
 - 3 physical reservations, all books: one `READY_FOR_PICKUP` with a `claim`, and two
   `RESERVED` with `claim: null`.
+- 4 physical loans (picture books, `TestLoan000000000004` to `...07`) in
+  `account_loans_mybiblo.json` only. That file was recorded later, on 2026-11-28 with
+  `capture_fixtures.py --session`, after reserved books were picked up; the other files
+  were kept, as they hold the account's only recorded `READY_FOR_PICKUP` reservation. The
+  loans were `isRenewable: false` right after borrowing. Their real ids are 10 digits.
 - 4 favorites, no fees, and one unseen message.
 
 **What the app types showed:**
 - `account_loans` (`biblo`) lists all 3 digital loans. `account_loans_biblogo` lists only
   the 2 borrowed in Biblo GO, so a loan made under `biblo` is not listed under `biblogo`.
-  `account_loans_mybiblo` is empty: Mit Biblo lists no digital loans.
+  `account_loans_mybiblo` lists only the physical loans: Mit Biblo lists no digital loans,
+  and the other app types no physical ones.
 - Physical reservations are listed only under `mybiblo`, with `physical.pickupBranch` as a
   branch id. The digital listings are empty.
 - `favorites*` lists the same 4 works under each app type, but each work's `materialTypes`,

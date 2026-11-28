@@ -3,7 +3,8 @@
 Catalogue endpoints answer with real responses recorded by scripts/capture_fixtures.py.
 Account endpoints start from a real account's anonymised responses (tests/fixtures/README.md),
 each as the asking app type saw it. What that account didn't hold (a digital reservation, a
-physical loan) is made up below, shaped like what the real API returned (#3), for tests to add.
+renewable physical loan) is made up below, shaped like what the real API returned (#3), for
+tests to add.
 """
 
 from __future__ import annotations
@@ -48,12 +49,14 @@ def recorded_per_app_type(name: str) -> dict[str, list[dict[str, Any]]]:
 
 
 # The recorded account (tests/fixtures/README.md): 3 digital loans listed under "biblo",
-# 2 of them under "biblogo", none under "mybiblo"; 3 physical reservations, only under
-# "mybiblo", the first ready for pickup.
+# 2 of them under "biblogo"; 4 physical loans, only under "mybiblo" (recorded later, after
+# the pickup); 3 physical reservations, only under "mybiblo", the first ready for pickup.
 DIGITAL_LOAN_ID = "TestLoan000000000001"  # Støj, borrowed under "biblo"
+PHYSICAL_LOAN_IDS = [f"TestLoan00000000000{n}" for n in (4, 5, 6, 7)]
 RESERVATION_IDS = ["900000001", "900000002", "900000003"]
 
-# Made up: the recorded account had no digital reservation and no physical loan.
+# Made up: the recorded account had no digital reservation, and its physical loans were not
+# yet renewable.
 RESERVATION = {
     "id": "r-1",
     "reservationDate": "2026-11-01T10:00:00.000Z",
