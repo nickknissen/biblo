@@ -37,6 +37,6 @@
   },
   "Page.image": {
     "nullable": true,
-    "reason": "Content pages send null for pages without an image (2026-11-28)."
+    "reason": "GET /content/pages/{pageId} sends \"image\": null for some of Vejle's content pages (2026-11-28)."
   }
 }
