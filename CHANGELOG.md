@@ -29,6 +29,8 @@ All notable changes to this project. The format follows
   `LoginFlowError` with the code, not `InvalidCredentialsError` (#37).
 - A `LoginFlowError` for an unexpected page no longer includes the page's query string,
   which can hold login.bib.dk's session token (#37).
+- `ElementLinkBox.color` and `Page.image` are `str | None`, so expect `None`: the API sends
+  null for some of Biblo GO's link boxes and some content pages (#40).
 
 ## [0.3.0] - 2026-11-24
 

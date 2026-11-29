@@ -291,6 +291,26 @@ async def test_unexpected_values_fail_in_strict_mode(biblo: AsyncBiblo, fake: Fa
         await biblo.catalog.work("w")
 
 
+def test_content_pages_may_lack_a_link_box_color_and_a_page_image() -> None:
+    """The live API sends null for both (#40), which the spec forbids."""
+    box = models.ElementLinkBox.model_validate(
+        {
+            "type": "AppContentElementGoLinkbox",
+            "id": "1",
+            "title": "Lydbøger",
+            "description": "",
+            "color": None,
+            "image": "https://example.com/box.png",
+            "contentId": "c-1",
+        }
+    )
+    assert box.color is None
+    page = models.Page.model_validate(
+        {"title": "Forside", "subtitle": "", "image": None, "elements": []}
+    )
+    assert page.image is None
+
+
 def test_unexpected_values_are_kept_and_logged_when_lenient(
     fake: FakeBiblo, caplog: pytest.LogCaptureFixture
 ) -> None:
