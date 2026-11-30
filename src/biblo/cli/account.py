@@ -8,6 +8,7 @@ from .._sync import Biblo
 from ..exceptions import (
     BadRequestError,
     BibloError,
+    ExternalLoanError,
     NotLoggedInError,
     PickupBranchRequiredError,
 )
@@ -108,7 +109,11 @@ def borrow(
 ) -> None:
     """Borrow an e-book, audiobook or podcast. Uses one of this period's loans."""
     with client(library) as biblo:
-        loan = biblo.loans.borrow(record_id)
+        try:
+            loan = biblo.loans.borrow(record_id)
+        except ExternalLoanError as e:
+            # Without the API's "Not found (POST ... -> 404)": the link is what matters.
+            raise BibloError(f"{record_id}: {e.where_to_borrow}") from e
     if as_json:
         print_json(loan)
         return

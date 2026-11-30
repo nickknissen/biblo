@@ -73,6 +73,11 @@ RESERVATION = {
         "blueTitle": False,
     },
 }
+# An eReolen Global (OverDrive) audiobook, recorded anonymously: its record has
+# webAccess.externalAccess, and borrowing it answers error_borrow_external (#25).
+EXTERNAL_WORK = "work-of:850160-katalog:990004275700907386"
+EXTERNAL_RECORD = "150061-netlydbog:ODN0002766628"
+EXTERNAL_URL = "http://link.overdrive.com/?websiteID=100515&titleID=2766628"
 PRINTED_BOOK = {"display": "bog", "displayWithPronoun": "Denne bog", "category": "BOOKS"}
 # A made-up printed book: fixtures carry no real account's ids (#3).
 PHYSICAL_RECORD = "870970-basis:99999901"
@@ -228,6 +233,7 @@ class FakeBiblo:
         mit_biblo = request.headers["x-app-type"] == "mybiblo"
         lib = f"/v1/agencies/{LIBRARY}"
         work = f"{lib}/works/work-of:870970-basis:22252852"
+        external_work = f"{lib}/works/{EXTERNAL_WORK}"
         page = f"{lib}/content/pages/{PAGE}"
         public = {
             "/v1/agencies": "agencies",
@@ -241,6 +247,9 @@ class FakeBiblo:
             f"{work}/material-type-status": "availability",
             f"{work}/recommendations": "recommendations",
             f"{lib}/records/870970-basis:141629433": "record",
+            external_work: "work_external",
+            f"{external_work}/material-type-status": "availability_external",
+            f"{lib}/records/{EXTERNAL_RECORD}": "record_external",
             f"{lib}/content/categories": "categories",
             f"{lib}/content/known-pages": "known_pages_all" if mit_biblo else "known_pages",
             page: "page",
@@ -295,6 +304,8 @@ class FakeBiblo:
             return httpx.Response(200, json={"data": self.loans[app_type]})
         if (method, path) == ("POST", f"{base}/loans"):
             body = json.loads(request.content)
+            if body.get("recordId") == EXTERNAL_RECORD:
+                return _recorded_error("error_borrow_external")
             loan = fixture("account_borrow")["data"]
             loan["record"]["recordId"] = body["recordId"]
             return httpx.Response(200, json={"data": loan})

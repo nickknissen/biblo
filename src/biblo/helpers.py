@@ -11,12 +11,21 @@ Dates are Danish: a loan is due on its due date in Copenhagen time, wherever the
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from typing import NamedTuple
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from .models import Loan, Record, ReservationItem, Work
 
-__all__ = ["days_until_due", "edition", "is_overdue", "is_ready_for_pickup", "work_url"]
+__all__ = [
+    "ExternalLender",
+    "days_until_due",
+    "edition",
+    "external_lender",
+    "is_overdue",
+    "is_ready_for_pickup",
+    "work_url",
+]
 
 DANISH_TIME = ZoneInfo("Europe/Copenhagen")
 
@@ -63,6 +72,30 @@ def edition(work: Work, category: str) -> Record | None:
     printed books, say, only under `catalogue="all"`.
     """
     return next((r for r in work.variations if r.material_type.category == category), None)
+
+
+class ExternalLender(NamedTuple):
+    """Who lends a record outside Biblo (`source`, e.g. "eReolen Global") and where to
+    borrow it (`url`)."""
+
+    source: str
+    url: str
+
+
+def external_lender(record: Record) -> ExternalLender | None:
+    """Who lends `record` outside Biblo and where to borrow it, e.g.
+    `ExternalLender("eReolen Global", "http://link.overdrive.com/...")`; None for a record
+    Biblo lends.
+
+    Such records have `web_access.external_access`; borrowing them through the API fails
+    (`loans.borrow()` raises `ExternalLoanError`). `source` is the record's first `source`,
+    else the link's `origin`, as in the Biblo app.
+    """
+    external = record.web_access.external_access if record.web_access else None
+    if external is None:
+        return None
+    source = next(iter(record.source or []), None) or external.origin
+    return ExternalLender(source, external.url)
 
 
 def work_url(work_id: str) -> str:

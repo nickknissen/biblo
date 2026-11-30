@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "materialType": {
+          "display": "lydbog (online)",
+          "displayWithPronoun": "Denne lydbog (online)",
+          "category": "AUDIO_BOOKS_ONLINE"
+        },
+        "source": "web",
+        "available": true,
+        "reservable": false,
+        "blueTitle": false
+      }
+    ]
+  }
+}

@@ -13,6 +13,7 @@ from biblo import (
     BadRequestError,
     Biblo,
     BibloError,
+    ExternalLoanError,
     NotFoundError,
     PermissionDeniedError,
     PickupBranchRequiredError,
@@ -23,6 +24,8 @@ from biblo.models import _lenient
 from biblo.models._lenient import record_drift
 from tests.fake import (
     DIGITAL_LOAN_ID,
+    EXTERNAL_RECORD,
+    EXTERNAL_URL,
     LIBRARY,
     PHYSICAL_LOAN,
     PHYSICAL_LOAN_IDS,
@@ -103,6 +106,42 @@ async def test_loans(logged_in: AsyncBiblo, fake: FakeBiblo) -> None:
     assert json.loads(fake.api_requests("/account/loans")[-1].content) == {
         "recordId": "870970-basis:141629433"
     }
+
+
+async def test_borrowing_a_title_lent_elsewhere_says_where(logged_in: AsyncBiblo) -> None:
+    with pytest.raises(ExternalLoanError) as error:
+        await logged_in.loans.borrow(EXTERNAL_RECORD)
+    assert isinstance(error.value, NotFoundError)
+    assert error.value.external_url == EXTERNAL_URL
+    assert error.value.source == "eReolen Global"
+    assert EXTERNAL_URL in str(error.value)
+    assert "eReolen Global" in str(error.value)
+
+
+async def test_a_borrow_is_one_request(logged_in: AsyncBiblo, fake: FakeBiblo) -> None:
+    before = len(fake.api_requests())
+    await logged_in.loans.borrow("870970-basis:141629433")
+    assert len(fake.api_requests()) == before + 1
+
+
+@pytest.mark.parametrize(
+    "record_id",
+    [
+        "870970-basis:141629433",  # a record the API lends: the 404 had another cause
+        "870970-basis:00000000",  # a record whose lookup fails too
+    ],
+)
+async def test_other_404s_from_borrowing_stay_as_they_are(
+    logged_in: AsyncBiblo, fake: FakeBiblo, record_id: str
+) -> None:
+    fake.overrides[("POST", f"/v1/agencies/{LIBRARY}/account/loans")] = lambda _: httpx.Response(
+        404, json=fixture("error_borrow_external")
+    )
+    with pytest.raises(NotFoundError) as error:
+        await logged_in.loans.borrow(record_id)
+    assert type(error.value) is NotFoundError
+    assert error.value.method == "POST"
+    assert fake.api_requests("/records/")[-1].url.path.endswith(record_id)
 
 
 async def test_a_loan_left_out_of_the_renewal_answer_was_not_renewed(

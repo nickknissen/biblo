@@ -6,6 +6,8 @@ Each file is `{"status": <HTTP status>, "body": <JSON body>}`, as received.
 
 Written by `scripts/capture_fixtures.py` (library 763000, no login). The script's `ENDPOINTS`
 says which request each one is. `*_all` is the same request under `x-app-type: mybiblo`.
+`*_external` is *The Undoing Project*, an eReolen Global audiobook whose only record has
+`webAccess.externalAccess` and is lent through OverDrive, not Biblo (#25).
 `login_page.html` is login.bib.dk's login form.
 
 ## Account captures

@@ -1,0 +1,54 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "recordId": "150061-netlydbog:ODN0002766628",
+      "workId": "work-of:850160-katalog:990004275700907386",
+      "title": "The Undoing Project",
+      "creators": [
+        "Michael Lewis",
+        "Dennis Boutsikaris"
+      ],
+      "coverUrl": "https://fbiinfo-present.dbc.dk/images/FV0XkShqQoSrSTbUlxJYnA/960px!AU5N4wFnJF0gZbk5UBhtrvef5Q2TijhOcU8PssRWs766Tw",
+      "languages": [
+        "engelsk"
+      ],
+      "edition": "2016 (Unabridged)",
+      "genre": [],
+      "series": false,
+      "isbn": "9781508229124",
+      "publisher": [
+        "Simon & Schuster Audio"
+      ],
+      "blueTitle": false,
+      "materialType": {
+        "display": "lydbog (online)",
+        "displayWithPronoun": "Denne lydbog (online)",
+        "category": "AUDIO_BOOKS_ONLINE"
+      },
+      "year": "2016",
+      "shelfmark": {
+        "name": "Lewis"
+      },
+      "contributors": [],
+      "audience": [],
+      "extent": "1 online resource (11 audio files) (digital)",
+      "notes": [
+        "Lydbog",
+        "Narrator: Dennis Boutsikaris",
+        "Unabridged"
+      ],
+      "source": [
+        "eReolen Global"
+      ],
+      "webAccess": {
+        "hasAccess": true,
+        "externalAccess": {
+          "url": "http://link.overdrive.com/?websiteID=100515&titleID=2766628",
+          "origin": "link.overdrive.com"
+        }
+      }
+    },
+    "isExternal": false
+  }
+}

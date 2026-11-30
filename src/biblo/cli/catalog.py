@@ -3,7 +3,9 @@ from __future__ import annotations
 from typing import Annotated, cast, get_args
 
 import typer
+from rich.markup import escape
 
+from ..helpers import external_lender
 from ..types import SEARCH_FILTER_PARAMS, Catalogue, Material, SearchBy, SearchFilters
 from ._output import console, join, print_json, table
 from ._state import JsonOption, LibraryOption, UsageError, client
@@ -154,7 +156,14 @@ def work(
             r.material_type.display, r.year or "", join(r.publisher), r.extent or "", r.record_id
         )
     console.print(t)
-    console.print("\n[dim]Borrow with: biblo borrow <record id>[/dim]")
+    # Records lent outside Biblo (eReolen Global through OverDrive) can't be borrowed here:
+    # the Biblo app only links to them (#25).
+    lenders = [external_lender(r) for r in w.variations]
+    console.print()
+    if None in lenders:
+        console.print("[dim]Borrow with: biblo borrow <record id>[/dim]")
+    for lender in dict.fromkeys(lender for lender in lenders if lender):
+        console.print(f"Borrow in {escape(lender.source)}: {escape(lender.url)}", soft_wrap=True)
 
 
 def _yes(value: bool) -> str:

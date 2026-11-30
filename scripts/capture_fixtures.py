@@ -41,6 +41,8 @@ WORK = "work-of:870970-basis:22252852"  # Harry Potter og De Vises Sten
 RECORD = "870970-basis:141629433"  # ... its e-book
 PAGE = "2cc7760a-33ff-4268-b07a-d0d283dc88f4"  # Biblo's "Opdag" (known-pages' explore)
 ELEMENT = "946be7d1-09e1-4b16-8c9d-aa194d4e39aa"  # ... its "Populære titler" grid
+EXTERNAL_WORK = "work-of:850160-katalog:990004275700907386"  # The Undoing Project
+EXTERNAL_RECORD = "150061-netlydbog:ODN0002766628"  # ... its eReolen Global audiobook
 
 ENDPOINTS = {
     "agencies": ("/v1/agencies", {}),
@@ -66,6 +68,13 @@ ENDPOINTS = {
         {"q": "harry potter", "limit": 5, "_app_type": "mybiblo"},
     ),
     "work_all": (f"/v1/agencies/{{agencyId}}/works/{WORK}", {"_app_type": "mybiblo"}),
+    # A title lent through OverDrive, not Biblo: its record has webAccess.externalAccess (#25).
+    "work_external": (f"/v1/agencies/{{agencyId}}/works/{EXTERNAL_WORK}", {}),
+    "availability_external": (
+        f"/v1/agencies/{{agencyId}}/works/{EXTERNAL_WORK}/material-type-status",
+        {},
+    ),
+    "record_external": (f"/v1/agencies/{{agencyId}}/records/{EXTERNAL_RECORD}", {}),
     "error_forbidden_app_type": ("/v1/agencies/{agencyId}/branches", {"_app_type": "biblo"}),
 }
 
