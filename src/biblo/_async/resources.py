@@ -12,7 +12,14 @@ from typing import TYPE_CHECKING, Any, Unpack, cast
 
 from .. import models as m
 from .._base import catalogue_app_type, ids, material_facets
-from ..exceptions import BadRequestError, PickupBranchRequiredError
+from ..exceptions import (
+    BadRequestError,
+    BibloError,
+    ExternalLoanError,
+    NotFoundError,
+    PickupBranchRequiredError,
+)
+from ..helpers import external_lender
 from ..types import (
     SEARCH_FILTER_PARAMS,
     Catalogue,
@@ -436,15 +443,32 @@ class AsyncLoans(AsyncResource):
         )
 
     async def borrow(self, record_id: str, library_id: str | None = None) -> m.Loan:
-        """Borrow a digital record (e-book, audiobook, podcast). Counts against the quota."""
-        return await self._client._call(
-            m.Loan,
-            "POST",
-            f"{LIB}/account/loans",
-            json={"recordId": record_id},
-            library_id=library_id,
-            auth=True,
-        )
+        """Borrow a digital record (e-book, audiobook, podcast). Counts against the quota.
+
+        Raises `ExternalLoanError` for a record lent elsewhere (e.g. eReolen Global through
+        OverDrive), which the API refuses with a bare 404."""
+        try:
+            return await self._client._call(
+                m.Loan,
+                "POST",
+                f"{LIB}/account/loans",
+                json={"recordId": record_id},
+                library_id=library_id,
+                auth=True,
+            )
+        except NotFoundError as err:
+            # Only after a 404, so a successful borrow stays one request.
+            library = library_id or await self._client.login_library_id()
+            try:
+                record = await self._client.catalog.record(record_id, library_id=library)
+            except BibloError:
+                raise err from None
+            if (lender := external_lender(record)) is None:
+                raise
+            source, url = lender
+            raise ExternalLoanError(
+                err.status_code, err.body, err.method, err.url, external_url=url, source=source
+            ) from err
 
     async def borrow_physical(self, material_id: str, library_id: str | None = None) -> m.Loan:
         """Scan & Loan: borrow a physical copy by its barcode."""

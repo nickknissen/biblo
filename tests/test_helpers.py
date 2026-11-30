@@ -4,10 +4,17 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from biblo.helpers import days_until_due, edition, is_overdue, is_ready_for_pickup, work_url
-from biblo.models import Loan, ReservationItem, Work
+from biblo.helpers import (
+    days_until_due,
+    edition,
+    external_lender,
+    is_overdue,
+    is_ready_for_pickup,
+    work_url,
+)
+from biblo.models import Loan, Record, ReservationItem, Work
 from tests.conftest import machine_time_zone
-from tests.fake import PHYSICAL_LOAN, fixture
+from tests.fake import EXTERNAL_URL, PHYSICAL_LOAN, fixture
 
 DANISH = ZoneInfo("Europe/Copenhagen")
 LOAN = fixture("account_loans")["data"][0]  # a recorded digital loan
@@ -99,3 +106,11 @@ def test_work_url_keeps_colons() -> None:
         == "https://bibliotek.dk/work/work-of:870970-basis:22252852"
     )
     assert work_url("work-of:a b/c") == "https://bibliotek.dk/work/work-of:a%20b%2Fc"
+
+
+def test_external_lender_names_who_lends_a_record_and_where() -> None:
+    external = Record.model_validate(fixture("record_external")["data"])
+    assert external_lender(external) == ("eReolen Global", EXTERNAL_URL)
+    no_source = Record.model_validate({**fixture("record_external")["data"], "source": []})
+    assert external_lender(no_source) == ("link.overdrive.com", EXTERNAL_URL)
+    assert external_lender(Record.model_validate(fixture("record")["data"])) is None

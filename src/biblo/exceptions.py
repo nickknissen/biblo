@@ -19,6 +19,7 @@ BibloError
     ├── AuthenticationError *       401, still after refreshing the session
     ├── PermissionDeniedError       403
     ├── NotFoundError               404
+    │   └── ExternalLoanError           a record lent elsewhere (eReolen Global) borrowed
     ├── ConflictError               409
     ├── RateLimitError              429
     └── ServerError                 5xx
@@ -160,6 +161,30 @@ class PermissionDeniedError(APIError):
 
 class NotFoundError(APIError):
     """404: no such library, work, record, loan, ..."""
+
+
+class ExternalLoanError(NotFoundError):
+    """404 from borrowing a record that is lent elsewhere, e.g. an eReolen Global title
+    lent through OverDrive (Libby): its record has `web_access.external_access`.
+    `external_url` is where to borrow it, `source` who lends it (e.g. "eReolen Global")."""
+
+    def __init__(
+        self,
+        status_code: int,
+        body: Any,
+        method: str,
+        url: str,
+        *,
+        external_url: str,
+        source: str,
+    ) -> None:
+        super().__init__(status_code, body, method, url)
+        self.external_url = external_url
+        self.source = source
+        self.args = (
+            f"{self.args[0]}\nThis title is lent through {source}, not Biblo. "
+            f"Borrow it there: {external_url}",
+        )
 
 
 class ConflictError(APIError):

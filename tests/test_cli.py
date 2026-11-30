@@ -13,6 +13,9 @@ from biblo.cli import _state, main
 from tests.conftest import machine_time_zone
 from tests.fake import (
     DIGITAL_LOAN_ID,
+    EXTERNAL_RECORD,
+    EXTERNAL_URL,
+    EXTERNAL_WORK,
     LIBRARY,
     PHYSICAL_LOAN,
     PHYSICAL_LOAN_IDS,
@@ -100,6 +103,20 @@ def test_work_in_all_catalogues_lists_printed_editions(run: Run, fake: FakeBiblo
     formats = {v["material_type"]["display"] for v in json.loads(out)["work"]["variations"]}
     assert "bog" in formats
     assert {r.headers["x-app-type"] for r in fake.api_requests("/works/")} == {"mybiblo"}
+
+
+def test_work_lent_elsewhere_links_there_instead_of_borrow(run: Run) -> None:
+    code, out, err = run("work", EXTERNAL_WORK, "-l", LIBRARY)
+    assert code == 0, err
+    assert f"Borrow in eReolen Global: {EXTERNAL_URL}" in out
+    assert "biblo borrow" not in out
+
+
+def test_work_lent_by_biblo_suggests_borrow(run: Run) -> None:
+    code, out, err = run("work", "work-of:870970-basis:22252852", "-l", LIBRARY)
+    assert code == 0, err
+    assert "Borrow with: biblo borrow <record id>" in out
+    assert "Borrow in" not in out
 
 
 def test_unknown_catalogue_is_a_usage_error(run: Run) -> None:
@@ -279,6 +296,14 @@ def physical_loans(fake: FakeBiblo) -> None:
     refused.update(id="p-loan-2", isRenewable=False)
     refused["record"]["title"] = "En anden bog"
     fake.loans["mybiblo"] += [PHYSICAL_LOAN, refused]
+
+
+def test_borrowing_a_title_lent_elsewhere_says_where(run: Run, logged_in: None) -> None:
+    code, _, err = run("borrow", EXTERNAL_RECORD)
+    assert code == 1
+    assert "lent through eReolen Global, not Biblo" in err
+    assert EXTERNAL_URL in err
+    assert "POST" not in err
 
 
 @pytest.mark.usefixtures("physical_loans")
