@@ -17,15 +17,14 @@ All notable changes to this project. The format follows
 - `biblo.ExternalLoanError` (a `NotFoundError`), raised by `loans.borrow()` for a record lent
   outside Biblo, such as an eReolen Global title lent through OverDrive (Libby), with its
   `external_url` and `source`. The API refuses these with a bare 404 (#25).
-- `biblo.helpers.external_lender(record)`: who lends a record outside Biblo and where, or
-  None (#25).
+- `biblo.helpers.external_lender(record)`: who lends a record outside Biblo and where, as an
+  `ExternalLender(source, url)`, or None (#25).
 
 ### Changed
 
 - `biblo work` links to records lent outside Biblo ("Borrow in eReolen Global: <url>")
   instead of suggesting `biblo borrow` for them, and `biblo borrow` says where to borrow
   such a title instead of "Not found" (#25).
-
 - The message of `InvalidCredentialsError` for a wrong card number/CPR or pincode is now
   biblo's English one, not login.bib.dk's Danish page text; the page text is still used when
   login.bib.dk gives no code (#37).

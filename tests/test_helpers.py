@@ -110,7 +110,9 @@ def test_work_url_keeps_colons() -> None:
 
 def test_external_lender_names_who_lends_a_record_and_where() -> None:
     external = Record.model_validate(fixture("record_external")["data"])
-    assert external_lender(external) == ("eReolen Global", EXTERNAL_URL)
+    lender = external_lender(external)
+    assert lender is not None
+    assert (lender.source, lender.url) == ("eReolen Global", EXTERNAL_URL)
     no_source = Record.model_validate({**fixture("record_external")["data"], "source": []})
     assert external_lender(no_source) == ("link.overdrive.com", EXTERNAL_URL)
     assert external_lender(Record.model_validate(fixture("record")["data"])) is None

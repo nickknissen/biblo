@@ -161,8 +161,8 @@ def work(
     lenders = [external_lender(r) for r in w.variations]
     if None in lenders:
         console.print("\n[dim]Borrow with: biblo borrow <record id>[/dim]")
-    for source, url in dict.fromkeys(lender for lender in lenders if lender):
-        console.print(f"Borrow in {escape(source)}: {escape(url)}", soft_wrap=True)
+    for lender in dict.fromkeys(lender for lender in lenders if lender):
+        console.print(f"Borrow in {escape(lender.source)}: {escape(lender.url)}", soft_wrap=True)
 
 
 def _yes(value: bool) -> str:

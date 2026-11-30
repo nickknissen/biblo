@@ -11,12 +11,14 @@ Dates are Danish: a loan is due on its due date in Copenhagen time, wherever the
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from typing import NamedTuple
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from .models import Loan, Record, ReservationItem, Work
 
 __all__ = [
+    "ExternalLender",
     "days_until_due",
     "edition",
     "external_lender",
@@ -72,9 +74,18 @@ def edition(work: Work, category: str) -> Record | None:
     return next((r for r in work.variations if r.material_type.category == category), None)
 
 
-def external_lender(record: Record) -> tuple[str, str] | None:
-    """Who lends `record` outside Biblo and where to borrow it: `(source, url)`, e.g.
-    `("eReolen Global", "http://link.overdrive.com/...")`; None for a record Biblo lends.
+class ExternalLender(NamedTuple):
+    """Who lends a record outside Biblo (`source`, e.g. "eReolen Global") and where to
+    borrow it (`url`)."""
+
+    source: str
+    url: str
+
+
+def external_lender(record: Record) -> ExternalLender | None:
+    """Who lends `record` outside Biblo and where to borrow it, e.g.
+    `ExternalLender("eReolen Global", "http://link.overdrive.com/...")`; None for a record
+    Biblo lends.
 
     Such records have `web_access.external_access`; borrowing them through the API fails
     (`loans.borrow()` raises `ExternalLoanError`). `source` is the record's first `source`,
@@ -83,7 +94,8 @@ def external_lender(record: Record) -> tuple[str, str] | None:
     external = record.web_access.external_access if record.web_access else None
     if external is None:
         return None
-    return next(iter(record.source or []), None) or external.origin, external.url
+    source = next(iter(record.source or []), None) or external.origin
+    return ExternalLender(source, external.url)
 
 
 def work_url(work_id: str) -> str:

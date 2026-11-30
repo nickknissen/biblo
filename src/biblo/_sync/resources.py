@@ -454,9 +454,13 @@ class Loans(Resource):
                 raise err from None
             if (lender := external_lender(record)) is None:
                 raise
-            source, url = lender
             raise ExternalLoanError(
-                err.status_code, err.body, err.method, err.url, external_url=url, source=source
+                err.status_code,
+                err.body,
+                err.method,
+                err.url,
+                external_url=lender.url,
+                source=lender.source,
             ) from err
 
     def borrow_physical(self, material_id: str, library_id: str | None = None) -> m.Loan:

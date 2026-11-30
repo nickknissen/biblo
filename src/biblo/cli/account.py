@@ -112,10 +112,8 @@ def borrow(
         try:
             loan = biblo.loans.borrow(record_id)
         except ExternalLoanError as e:
-            raise BibloError(
-                f"{record_id} is lent through {e.source}, not Biblo. Borrow it there: "
-                f"{e.external_url}"
-            ) from e
+            # Without the API's "Not found (POST ... -> 404)": the link is what matters.
+            raise BibloError(f"{record_id}: {e.where_to_borrow}") from e
     if as_json:
         print_json(loan)
         return

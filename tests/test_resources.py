@@ -118,9 +118,10 @@ async def test_borrowing_a_title_lent_elsewhere_says_where(logged_in: AsyncBiblo
     assert "eReolen Global" in str(error.value)
 
 
-async def test_a_borrowed_record_is_not_looked_up(logged_in: AsyncBiblo, fake: FakeBiblo) -> None:
+async def test_a_borrow_is_one_request(logged_in: AsyncBiblo, fake: FakeBiblo) -> None:
+    before = len(fake.api_requests())
     await logged_in.loans.borrow("870970-basis:141629433")
-    assert fake.api_requests("/records/") == []
+    assert len(fake.api_requests()) == before + 1
 
 
 @pytest.mark.parametrize(

@@ -181,9 +181,14 @@ class ExternalLoanError(NotFoundError):
         super().__init__(status_code, body, method, url)
         self.external_url = external_url
         self.source = source
-        self.args = (
-            f"{self.args[0]}\nThis title is lent through {source}, not Biblo. "
-            f"Borrow it there: {external_url}",
+        self.args = (f"{self.args[0]}\n{self.where_to_borrow}",)
+
+    @property
+    def where_to_borrow(self) -> str:
+        """A sentence for users: who lends the title and the link to borrow it there."""
+        return (
+            f"This title is lent through {self.source}, not Biblo. "
+            f"Borrow it there: {self.external_url}"
         )
 
 

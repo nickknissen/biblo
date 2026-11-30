@@ -120,8 +120,8 @@ through as sent and logged at DEBUG on the `biblo` logger instead of failing the
 **Helpers.** `biblo.helpers` has small functions for what most integrations work out from
 the models: `days_until_due(loan)` and `is_overdue(loan)` (by the due date in Danish time),
 `is_ready_for_pickup(reservation)`, `edition(work, "EBOOKS")` (a work's first edition in a
-material category), `external_lender(record)` (who lends a record outside Biblo, e.g.
-eReolen Global through OverDrive, and where) and `work_url(work_id)` (its page on bibliotek.dk).
+material category), `external_lender(record)` (an `ExternalLender(source, url)`: who lends
+a record outside Biblo, e.g. eReolen Global through OverDrive, and where) and `work_url(work_id)` (its page on bibliotek.dk).
 
 **Libraries.** Calls default to the library given to the client; account calls default to
 the library you logged in at. Every method also takes `library_id=`.

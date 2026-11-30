@@ -25,6 +25,7 @@ from tests.fake import (
     RESERVATION_IDS,
     USER,
     FakeBiblo,
+    fixture,
 )
 
 Run = Callable[..., tuple[int, str, str]]
@@ -110,6 +111,17 @@ def test_work_lent_elsewhere_links_there_instead_of_borrow(run: Run) -> None:
     assert code == 0, err
     assert f"Borrow in eReolen Global: {EXTERNAL_URL}" in out
     assert "biblo borrow" not in out
+
+
+def test_work_lent_both_ways_links_and_suggests_borrow(run: Run, fake: FakeBiblo) -> None:
+    work = fixture("work_external")
+    work["data"]["variations"].append(fixture("record")["data"])
+    path = f"/v1/agencies/{LIBRARY}/works/{EXTERNAL_WORK}"
+    fake.overrides[("GET", path)] = lambda _: httpx.Response(200, json=work)
+    code, out, err = run("work", EXTERNAL_WORK, "-l", LIBRARY)
+    assert code == 0, err
+    assert f"Borrow in eReolen Global: {EXTERNAL_URL}" in out
+    assert "Borrow with: biblo borrow <record id>" in out
 
 
 def test_work_lent_by_biblo_suggests_borrow(run: Run) -> None:
