@@ -159,8 +159,9 @@ def work(
     # Records lent outside Biblo (eReolen Global through OverDrive) can't be borrowed here:
     # the Biblo app only links to them (#25).
     lenders = [external_lender(r) for r in w.variations]
+    console.print()
     if None in lenders:
-        console.print("\n[dim]Borrow with: biblo borrow <record id>[/dim]")
+        console.print("[dim]Borrow with: biblo borrow <record id>[/dim]")
     for lender in dict.fromkeys(lender for lender in lenders if lender):
         console.print(f"Borrow in {escape(lender.source)}: {escape(lender.url)}", soft_wrap=True)
 
