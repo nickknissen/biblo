@@ -7,8 +7,9 @@ Without --session: the anonymous endpoints (ENDPOINTS), and login.bib.dk's login
 login_page.html. Names (keys of ENDPOINTS) record only those fixtures.
 
 With --session: the logged-in account's GET endpoints (ACCOUNT_ENDPOINTS), under every
-`x-app-type` each one accepts. Names (keys of ACCOUNT_ENDPOINTS) record only those. It sends
-GETs only: it never refreshes the session, borrows, reserves or changes anything. Biblo's
+`x-app-type` each one accepts, and those missing from the spec (UNLISTED_ACCOUNT_ENDPOINTS)
+under each app type that does not refuse them. Names (keys of either) record only those. It
+sends GETs only: it never refreshes the session, borrows, reserves or changes anything. Biblo's
 answer is `<name>.json`; another app type's is `<name>_<app type>.json`, kept only when it
 differs from Biblo's. Personal fields are replaced by placeholders (Anonymiser), the same real
 value by the same placeholder in every file. If a real value still shows up anywhere, nothing
@@ -88,6 +89,14 @@ ACCOUNT_ENDPOINTS = {
     "favorites": "/v1/user/favorites",
     "messages": "/v1/user/messages",
 }
+# Not in the spec (it was closed in 2026-12, before these appeared in the 1.6 apps), so which
+# app types they accept is unknown: each is asked under all three, and a refusal is printed
+# and skipped rather than failing the capture.
+UNLISTED_ACCOUNT_ENDPOINTS = {
+    "account_loans_v2": "/v2/agencies/{agencyId}/account/loans",
+    "account_reservations_v2": "/v2/agencies/{agencyId}/account/reservations",
+}
+APP_TYPES = ("biblo", "biblogo", "mybiblo")
 
 
 def main(
@@ -100,7 +109,7 @@ def main(
         "--session", type=Path, help="a logged-in session file: record its account endpoints"
     )
     args = parser.parse_args(argv)
-    known = ACCOUNT_ENDPOINTS if args.session else ENDPOINTS
+    known = ACCOUNT_ENDPOINTS | UNLISTED_ACCOUNT_ENDPOINTS if args.session else ENDPOINTS
     wanted = set(args.names)
     if unknown := wanted - known.keys():
         print(f"Unknown fixtures: {', '.join(sorted(unknown))}", file=sys.stderr)
@@ -174,12 +183,14 @@ def capture_account(session_file: Path, wanted: set[str], http: httpx.Client, ou
         )
 
     answers: dict[str, dict[str, Any]] = {}
-    for name, template in ACCOUNT_ENDPOINTS.items():
+    for name, template in (ACCOUNT_ENDPOINTS | UNLISTED_ACCOUNT_ENDPOINTS).items():
         if wanted and name not in wanted:
             continue
         path = _base.fill_path(template, {"agencyId": session.library_id})
         answers[name] = {}
-        for app_type in _biblo_first(ACCEPTED_APP_TYPES[("GET", template)]):
+        unlisted = name in UNLISTED_ACCOUNT_ENDPOINTS
+        app_types = APP_TYPES if unlisted else ACCEPTED_APP_TYPES[("GET", template)]
+        for app_type in _biblo_first(app_types):
             headers = _base.headers(
                 "GET",
                 template,
@@ -189,6 +200,9 @@ def capture_account(session_file: Path, wanted: set[str], http: httpx.Client, ou
                 app_type,
             )
             response = http.get(f"{API_BASE_URL}{path}", headers=headers)
+            if response.status_code != 200 and unlisted:
+                print(f"{name} as {app_type}: HTTP {response.status_code}, skipped")
+                continue
             if response.status_code != 200:
                 return _fail(
                     f"{name} as {app_type}: HTTP {response.status_code}. Nothing was written."
@@ -247,6 +261,7 @@ KIND_LABELS = {
     "claim": "claim id",
     "message": "message id",
     "fee": "fee id",
+    "material": "material barcode",
 }
 PLACEHOLDERS: dict[str, Callable[[int], str]] = {
     "name": lambda n: "Test Låner" if n == 1 else f"Test Låner {n}",
@@ -259,6 +274,7 @@ PLACEHOLDERS: dict[str, Callable[[int], str]] = {
     "claim": lambda n: f"Xxx{n:03d}",
     "message": lambda n: f"00000000-0000-4000-8000-{n:012d}",
     "fee": lambda n: f"TestFee{n:04d}",
+    "material": lambda n: f"TestMaterial{n:04d}",
 }
 # Personal wherever they occur. The value may be a string, a number, or an object or list
 # whose strings and numbers are then all personal.
@@ -285,6 +301,7 @@ PERSONAL_KEYS = {
     "claimId": "claim",
     "claimIds": "claim",
     "feeId": "fee",
+    "materialId": "material",  # the barcode of the copy this account has borrowed
 }
 
 
@@ -349,9 +366,11 @@ def _kind(key: str, parent: dict[str, Any], where: str) -> str | None:
     if key == "id":
         if where.endswith("claim"):
             return "claim"
-        if "loanDate" in parent:
+        # v1 puts the dates beside the id, v2 in its `details`.
+        dated = parent | details if isinstance(details := parent.get("details"), dict) else parent
+        if "loanDate" in dated and "reservationDate" not in dated:
             return "loan"
-        if "reservationDate" in parent:
+        if "reservationDate" in dated:
             return "reservation"
         if "contentPath" in parent or "seen" in parent:
             return "message"

@@ -165,6 +165,55 @@ def test_only_the_named_fixtures_are_captured(run: Any, fake: FakeBiblo, tmp_pat
     assert {r.url.path for r in fake.requests} == {"/v1/agencies/763000/account/loans"}
 
 
+def test_an_unlisted_endpoint_a_type_refuses_is_skipped(
+    run: Any, fake: FakeBiblo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The fake knows no v2 path, so every app type is refused: nothing written, no failure."""
+    assert run("account_loans_v2") == 0
+    assert written(tmp_path) == {}
+    assert {r.headers["x-app-type"] for r in fake.requests} == {"biblo", "biblogo", "mybiblo"}
+    assert "account_loans_v2 as mybiblo: HTTP 404, skipped" in capsys.readouterr().out
+
+
+def test_v2_ids_are_replaced_like_v1s(
+    run: Any,
+    fake: FakeBiblo,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """v2 moves the dates into `details`; its ids still get v1's placeholders."""
+    with_real_values(fake)
+    v1_handle = fake.handle
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if not request.url.path.startswith("/v2/"):
+            return v1_handle(request)
+        loans = fake.loans[request.headers["x-app-type"]]
+        data = [
+            {
+                "id": loan["id"],
+                "details": {
+                    "type": "singleLibrary",
+                    "loanDate": loan["loanDate"],
+                    "dueDate": loan["dueDate"],
+                    "materialId": "3274618390",
+                },
+                "record": {"title": loan["record"]["title"]},
+            }
+            for loan in loans
+        ]
+        return httpx.Response(200, json={"data": data})
+
+    monkeypatch.setattr(fake, "handle", handle)
+    assert run("account_loans", "account_loans_v2") == 0
+    files = written(tmp_path)
+    v1 = {loan["record"]["title"]: loan["id"] for loan in files["account_loans"]["body"]["data"]}
+    v2 = files["account_loans_v2"]["body"]["data"]
+    assert {loan["record"]["title"]: loan["id"] for loan in v2} == v1
+    assert all(loan_id.startswith("TestLoan") for loan_id in v1.values())
+    assert {loan["details"]["materialId"] for loan in v2} == {"TestMaterial0001"}
+
+
 def test_an_answer_the_same_as_biblos_replaces_an_old_variant(
     run: Any, fake: FakeBiblo, tmp_path: Path
 ) -> None:
