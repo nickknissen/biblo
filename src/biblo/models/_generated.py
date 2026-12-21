@@ -907,7 +907,7 @@ class ElementRecommendation(BaseModel):
     type: Literal["AppContentElementRecommendation"]
     id: Annotated[str, Lenient]
     image_position_right: Annotated[bool, Field(alias="imagePositionRight"), Lenient]
-    title: Annotated[str, Lenient]
+    title: Annotated[str | None, Lenient] = None
     description: Annotated[str | None, Lenient] = None
     link: Annotated[Link, Lenient]
 

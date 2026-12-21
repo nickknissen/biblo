@@ -31,6 +31,8 @@ All notable changes to this project. The format follows
 
 ### Fixed
 
+- `ElementRecommendation.title` can be None: content categories send null for some
+  recommendations. Expect None where you read it.
 - A login blocked after too many failed ones raised `LoginFlowError` ("did not send the
   browser back to the app"), as if login.bib.dk had changed (#37).
 - login.bib.dk's service errors (e.g. `sevua`, the library's patron check is down) raise
