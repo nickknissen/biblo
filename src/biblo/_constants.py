@@ -1,7 +1,6 @@
 """Values from the Biblo Android app (dk.detdigitalefolkebibliotek.biblo 1.3.1).
 
-Every copy of the app embeds them (`biblioApplication.onCreate` in the decompiled APK). If the
-API starts refusing requests after an app update, check these first.
+If the API starts refusing requests after an app update, check these first.
 """
 
 API_BASE_URL = "https://api.detdigitalefolkebibliotek.dk"

@@ -27,10 +27,7 @@ endpoints answer: `biblo` sees the digital catalogue, `biblogo` its children's p
 strict superset (#1, #3). Before trusting a response, compare it under every value the
 endpoint accepts.
 
-The apps are one Kotlin codebase; each build sends one fixed value. To see what an app really
-sends, decompile its APK with jadx. The maintainer keeps them in the git-ignored `apk/`
-(`base.apk` is Biblo, `mybiblo/`, `go/`). Class names are obfuscated: search for the DTO name
-(e.g. `ReserveRequestDto`), whose serializer lists the JSON field names.
+The apps are one Kotlin codebase; each build sends one fixed value.
 
 ## When the API disagrees with its spec
 
