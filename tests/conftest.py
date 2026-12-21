@@ -13,7 +13,7 @@ import pytest
 from biblo import AsyncBiblo, AsyncMemoryTokenStorage, Biblo, MemoryTokenStorage
 from biblo._base import Session, Tokens
 from biblo.models._lenient import strict
-from tests.fake import LIBRARY, FakeBiblo
+from tests.fake import CLIENT_SECRET, LIBRARY, FakeBiblo
 
 # The Home Assistant tests need its environment: uv sync --no-default-groups --group ha.
 collect_ignore = [] if find_spec("homeassistant") else ["ha"]
@@ -41,6 +41,12 @@ def machine_time_zone(name: str) -> Generator[None]:
         else:
             os.environ["TZ"] = before
         time.tzset()
+
+
+@pytest.fixture(autouse=True)
+def client_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The secret the fake API expects, where a user would put the real one."""
+    monkeypatch.setenv("BIBLO_CLIENT_SECRET", CLIENT_SECRET)
 
 
 @pytest.fixture(autouse=True)

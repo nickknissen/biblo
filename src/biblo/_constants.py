@@ -16,8 +16,10 @@ LOGIN_BASE_URL = "https://login.bib.dk"
 """Adgangsplatformen, the Danish libraries' shared OAuth login."""
 
 CLIENT_ID = "204936c7-d008-4d90-884b-0134a9918c3d"
-CLIENT_SECRET = "d3fc019530c7d52b05ec0223ab3a67077fcecc57117d205e9005fba93525abf7"
-"""HTTP Basic auth for the API's /v1/auth/login and /v1/auth/token-refresh."""
+"""With the client secret, HTTP Basic auth for the API's /v1/auth/login and
+/v1/auth/token-refresh. The secret is not in this library: see `_base.client_secret`."""
+
+CLIENT_SECRET_ENV = "BIBLO_CLIENT_SECRET"
 
 REDIRECT_URI = "biblo://"
 

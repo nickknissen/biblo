@@ -24,6 +24,7 @@ from ._constants import (
     API_KEY,
     APP_VERSION,
     CLIENT_ID,
+    CLIENT_SECRET_ENV,
     LOGIN_BASE_URL,
     PROJECT_URL,
     REDIRECT_URI,
@@ -36,6 +37,7 @@ from .exceptions import (
     LoginBlockedError,
     LoginError,
     LoginFlowError,
+    MissingClientSecretError,
     ResponseValidationError,
     UnknownCatalogueError,
     UnknownMaterialError,
@@ -117,6 +119,15 @@ def default_session_path() -> Path:
     else:
         folder = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
     return Path(folder, "biblo", "session.json")
+
+
+def client_secret(given: str | None) -> str:
+    """The app's client secret: the one given to the client, else `$BIBLO_CLIENT_SECRET`.
+
+    The library doesn't ship it, at the request of Det Digitale Folkebibliotek."""
+    if secret := given or os.environ.get(CLIENT_SECRET_ENV):
+        return secret
+    raise MissingClientSecretError
 
 
 def _new_installation_id() -> str:

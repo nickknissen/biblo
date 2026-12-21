@@ -86,6 +86,10 @@ pincode in `BIBLO_PIN` or on stdin with `--pin-stdin`. The pincode is never stor
 session's tokens are, in `~/.config/biblo/session.json` (readable only by you; override the
 folder with `BIBLO_CONFIG_DIR`). For MitID, use `biblo auth login --web`.
 
+Logging in, and keeping a session alive, needs the Biblo app's client secret. At the request
+of Det Digitale Folkebibliotek it is not part of this library: set `BIBLO_CLIENT_SECRET`, or
+pass `client_secret=` to `Biblo`/`AsyncBiblo`. Searching and browsing work without it.
+
 Exit codes: 0 ok, 1 error, 2 bad usage, 4 not logged in.
 
 ## Python

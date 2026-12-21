@@ -12,7 +12,6 @@ from .._base import Session, Tokens
 from .._constants import (
     API_BASE_URL,
     CLIENT_ID,
-    CLIENT_SECRET,
     DEFAULT_TIMEOUT_SECONDS,
     REDIRECT_URI,
 )
@@ -68,8 +67,10 @@ class Biblo:
         base_url: str = API_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         user_agent: str | None = None,
+        client_secret: str | None = None,
     ) -> None:
         self._library_id = library_id
+        self._client_secret = client_secret
         self._storage = storage
         self._owns_http = http_client is None
         self._http = http_client or httpx.Client(timeout=timeout)
@@ -230,6 +231,7 @@ class Biblo:
             self._save()
 
     def _token_request(self, template: str, form: dict[str, str]) -> dict[str, Any]:
+        secret = _base.client_secret(self._client_secret)
         session = self._loaded()
         response = self._send(
             "POST",
@@ -238,7 +240,7 @@ class Biblo:
             session,
             None,
             data=form,
-            auth=httpx.BasicAuth(CLIENT_ID, CLIENT_SECRET),
+            auth=httpx.BasicAuth(CLIENT_ID, secret),
         )
         return _base.payload(response)
 

@@ -22,7 +22,10 @@ from urllib.parse import parse_qs
 import httpx
 
 from biblo._base import _accepted_app_types
-from biblo._constants import API_KEY, CLIENT_ID, CLIENT_SECRET
+from biblo._constants import API_KEY, CLIENT_ID
+
+CLIENT_SECRET = "test-client-secret"
+"""Made up: the real one is not in the repo. `conftest.py` puts it in the environment."""
 
 FIXTURES = Path(__file__).parent / "fixtures"
 API = "api.detdigitalefolkebibliotek.dk"

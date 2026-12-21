@@ -19,6 +19,7 @@ from biblo import (
     LoginError,
     LoginFlowError,
     LoginRequiredError,
+    MissingClientSecretError,
     NotFoundError,
     NotLoggedInError,
     PermissionDeniedError,
@@ -26,7 +27,7 @@ from biblo import (
     code_from_redirect,
 )
 from tests.conftest import saved_session
-from tests.fake import LIBRARY, PIN, USER, FakeBiblo, _error
+from tests.fake import CLIENT_SECRET, LIBRARY, PIN, USER, FakeBiblo, _error
 
 
 async def test_login_with_card_number_and_pincode(
@@ -413,3 +414,24 @@ def test_tokens_stay_out_of_reprs() -> None:
     assert session is not None
     assert "access-1" not in repr(session)
     assert "refresh-1" not in repr(session)
+
+
+async def test_login_without_the_client_secret_says_how_to_give_it(
+    biblo: AsyncBiblo, fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("BIBLO_CLIENT_SECRET")
+
+    with pytest.raises(MissingClientSecretError, match="BIBLO_CLIENT_SECRET"):
+        await biblo.login(USER, PIN)
+
+
+async def test_the_client_secret_can_be_passed_to_the_client(
+    fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("BIBLO_CLIENT_SECRET")
+    http = httpx.AsyncClient(transport=httpx.MockTransport(fake.handle))
+
+    async with AsyncBiblo(LIBRARY, http_client=http, client_secret=CLIENT_SECRET) as client:
+        await client.login(USER, PIN)
+
+    await http.aclose()

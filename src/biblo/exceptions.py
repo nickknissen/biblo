@@ -94,6 +94,17 @@ class UnknownMaterialError(BibloError, ValueError):
     """`material=` was not one of `types.Material`; nothing was sent."""
 
 
+class MissingClientSecretError(BibloError):
+    """Logging in or refreshing the session needs the Biblo app's client secret, which this
+    library doesn't ship. Pass `client_secret=` to the client or set `BIBLO_CLIENT_SECRET`."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "logging in needs the Biblo app's client secret, which biblo doesn't include: "
+            "pass client_secret= or set BIBLO_CLIENT_SECRET"
+        )
+
+
 class NotLoggedInError(LoginRequiredError):
     """The call needs a logged-in user, and there is no session or it can't be refreshed."""
 
