@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Log in to your library account as in the Biblo app: with your card number or CPR number and pincode.",
+        "data": {
+          "library": "Library",
+          "user_id": "Card number or CPR number",
+          "pin": "Pincode"
+        },
+        "data_description": {
+          "library": "The library you borrow from, usually your municipality's.",
+          "user_id": "Your library card number or your CPR number.",
+          "pin": "The pincode for your library card, the one you use in the Biblo app."
+        }
+      },
+      "reauth_confirm": {
+        "description": "{library} no longer accepts the pincode for {name}. Enter the pincode you use in the Biblo app now.",
+        "data": {
+          "pin": "Pincode"
+        },
+        "data_description": {
+          "pin": "The pincode for your library card, the one you use in the Biblo app."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong card number, CPR number or pincode.",
+      "login_blocked": "Too many failed logins. The library blocks logging in for a while; try again later.",
+      "cannot_connect": "Could not reach the library. Try again later.",
+      "unknown": "The library answered unexpectedly. Try again later."
+    },
+    "abort": {
+      "already_configured": "This library account is already added.",
+      "cannot_connect": "Could not fetch the list of libraries. Try again later.",
+      "reauth_successful": "The pincode is updated."
+    }
+  },
+  "entity": {
+    "calendar": {
+      "due_dates": {
+        "name": "Due dates"
+      }
+    },
+    "sensor": {
+      "loans": {
+        "name": "Loans",
+        "unit_of_measurement": "loans",
+        "state_attributes": {
+          "loans": {
+            "name": "Loans"
+          }
+        }
+      },
+      "next_due_date": {
+        "name": "Next due date",
+        "state_attributes": {
+          "titles": {
+            "name": "Titles"
+          }
+        }
+      },
+      "reservations": {
+        "name": "Reservations",
+        "unit_of_measurement": "reservations",
+        "state_attributes": {
+          "reservations": {
+            "name": "Reservations"
+          }
+        }
+      },
+      "ready_reservations": {
+        "name": "Ready reservations",
+        "unit_of_measurement": "reservations",
+        "state_attributes": {
+          "reservations": {
+            "name": "Reservations"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "The library refused the login: {error}"
+    },
+    "update_failed": {
+      "message": "Could not fetch the loans and reservations: {error}"
+    }
+  }
+}

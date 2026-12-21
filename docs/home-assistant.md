@@ -1,0 +1,115 @@
+# Home Assistant
+
+The Biblo integration shows a Danish public library account in Home Assistant: your loans,
+the day the next one is due, your reservations and which ones are ready, and a calendar of
+due dates. It covers digital loans (e-books, audiobooks, podcasts) and physical ones
+(printed books, CDs) together, as the Biblo and Mit Biblo apps show them.
+
+It is unofficial: Det Digitale Folkebibliotek (DDF) does not make or support it.
+
+## Installation
+
+The integration needs Home Assistant 2026.11 or later.
+
+1. In Home Assistant, open the Marketplace (HACS), choose **Add from a GitHub link**, enter
+   `https://github.com/nickknissen/biblo`, choose the type **Integration**, and download
+   **Biblo**.
+2. Restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration** and choose **Biblo**.
+
+## Configuration
+
+| Field | What to enter |
+| --- | --- |
+| Library | The library you borrow from, usually your municipality's. |
+| Card number or CPR number | What you log in to the Biblo app with. |
+| Pincode | Your library card's pincode. |
+
+Logging in with MitID is not supported: the integration has to log in again on its own, and
+MitID needs you. Ask your library for a pincode if you don't have one.
+
+Each account is its own entry, so a family can add one per library card. The entry is named
+after the account holder.
+
+The card number or CPR number and the pincode are kept in Home Assistant's configuration,
+like any integration's password, so it can log in again when the session ends.
+
+## Entities
+
+Each account is a device with:
+
+| Entity | State | Attributes |
+| --- | --- | --- |
+| Loans | How many loans you have | `loans`: each loan's title, author, material, due date, whether it can be renewed and whether it came from another library |
+| Next due date | The first day a loan is due | `titles`: the loans due that day |
+| Reservations | How many reservations you have | `reservations`: each one's title, author, material, queue position and whether it is ready |
+| Ready reservations | How many are ready to collect or borrow | `reservations`: as above, with the day you must collect it by |
+| Due dates (calendar) | On during a day a loan is due | One all-day event per loan, named after its title |
+
+The attributes are not kept in the recorder's history; the states are.
+
+## Examples
+
+Remind yourself the day before a loan is due:
+
+```yaml
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.anne_due_dates
+    offset: "-24:00:00"
+actions:
+  - action: notify.notify
+    data:
+      message: "Due back tomorrow: {{ trigger.calendar_event.summary }}"
+```
+
+Tell you when a reservation is ready:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.anne_ready_reservations
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
+actions:
+  - action: notify.notify
+    data:
+      message: "A reservation is ready at the library"
+```
+
+Entity IDs start with the account holder's name, here Anne; use your own.
+
+## How it updates
+
+The integration asks the library every 30 minutes, four requests each time: digital and
+physical loans and reservations. When the session ends it logs in again with the stored
+card number and pincode. If the library refuses the pincode, Home Assistant asks you for
+the new one (the entry shows that it needs reauthenticating) and stops asking the library
+until then, so a wrong pincode doesn't get your card blocked.
+
+## Known limitations
+
+- It only reads: renewing loans and reserving are not available yet. The `biblo` command
+  line and Python library can do both.
+- No MitID login (see Configuration).
+- Reservations are read from the list the apps used before 1.6; when the apps change, the
+  integration follows.
+- DDF can change its API at any time. The integration is updated when it does.
+
+## Troubleshooting
+
+- **Wrong card number, CPR number or pincode**: try them in the Biblo app first.
+- **Too many failed logins**: login.bib.dk blocks logging in for a while after several wrong
+  pincodes. Wait, then try again.
+- **Could not reach the library**: the API or login.bib.dk is down or slow. The integration
+  tries again on its own.
+- For a bug report, download the entry's diagnostics: they leave out your card number,
+  pincode, name and what you borrow, and keep the dates and types that show what went wrong.
+  Report at <https://github.com/nickknissen/biblo/issues>.
+
+## Removal
+
+Delete the entry in **Settings > Devices & services > Biblo**. That also deletes its stored
+session. Then remove the integration in the Marketplace (HACS) if you no longer need it.

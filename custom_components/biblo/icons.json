@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "calendar": {
+      "due_dates": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "sensor": {
+      "loans": {
+        "default": "mdi:book-open-variant"
+      },
+      "next_due_date": {
+        "default": "mdi:book-clock"
+      },
+      "reservations": {
+        "default": "mdi:bookmark-multiple"
+      },
+      "ready_reservations": {
+        "default": "mdi:bookmark-check"
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import time
 from collections.abc import AsyncIterator, Generator, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from importlib.util import find_spec
 
 import httpx
 import pytest
@@ -13,6 +14,17 @@ from biblo import AsyncBiblo, AsyncMemoryTokenStorage, Biblo, MemoryTokenStorage
 from biblo._base import Session, Tokens
 from biblo.models._lenient import strict
 from tests.fake import LIBRARY, FakeBiblo
+
+# The Home Assistant tests need its environment: uv sync --no-default-groups --group ha.
+collect_ignore = [] if find_spec("homeassistant") else ["ha"]
+
+
+def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
+    if collect_ignore:
+        terminalreporter.write_line(
+            "tests/ha not run: homeassistant is not installed. Run scripts/ha-test.sh.",
+            yellow=True,
+        )
 
 
 @contextmanager

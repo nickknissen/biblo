@@ -5,10 +5,12 @@
 Describe the changes under `## [Unreleased]` in CHANGELOG.md first: that section becomes the
 version's section and the GitHub release notes. Publishing the GitHub release runs
 .github/workflows/publish.yml, which tests, builds and uploads to PyPI with trusted
-publishing.
+publishing. The same tag is the Home Assistant integration's release, so its manifest.json
+gets the version and pins biblo at it.
 """
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -17,6 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
+# The Home Assistant integration ships in the same release and pins the same version.
+MANIFEST = ROOT / "custom_components" / "biblo" / "manifest.json"
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 
 
@@ -55,7 +59,10 @@ def release(version: str, *, dry_run: bool) -> None:
 
     CHANGELOG.write_text(changelog, encoding="utf-8")
     run("uv", "version", version)  # updates pyproject.toml and uv.lock
-    run("git", "add", "pyproject.toml", "uv.lock", "CHANGELOG.md")
+    MANIFEST.write_text(
+        release_manifest(MANIFEST.read_text(encoding="utf-8"), version), encoding="utf-8"
+    )
+    run("git", "add", "pyproject.toml", "uv.lock", "CHANGELOG.md", str(MANIFEST))
     run("git", "commit", "-m", f"Release v{version}")
     run("git", "push", "origin", "main")
     run("gh", "release", "create", f"v{version}", "--title", f"v{version}", "--notes", notes)
@@ -80,6 +87,29 @@ def release_changelog(text: str, version: str) -> tuple[str, str]:
         f"[{version}]: {repo}/compare/{previous.group(1)}...v{version}",
     )
     return text, notes
+
+
+def release_manifest(text: str, version: str) -> str:
+    """The integration's manifest.json with its version and its pin of biblo at `version`."""
+    manifest = json.loads(text)
+    manifest["version"] = version
+    manifest["requirements"] = [
+        f"biblo=={version}" if req.startswith("biblo==") else req
+        for req in manifest["requirements"]
+    ]
+    return json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+
+
+def manifest_problems(manifest_text: str, version: str) -> list[str]:
+    """How manifest.json differs from the package's `version`, which it must match
+    (tests/test_release.py checks the repo's)."""
+    manifest = json.loads(manifest_text)
+    problems = []
+    if manifest["version"] != version:
+        problems.append(f"manifest.json's version is {manifest['version']}, not {version}")
+    if f"biblo=={version}" not in manifest["requirements"]:
+        problems.append(f"manifest.json does not require biblo=={version}")
+    return problems
 
 
 def main() -> int:
