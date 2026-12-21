@@ -6,6 +6,7 @@ import html
 import os
 import re
 import sys
+import tomllib
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -24,15 +25,18 @@ from ._constants import (
     API_KEY,
     APP_VERSION,
     CLIENT_ID,
+    CLIENT_ID_ENV,
     CLIENT_SECRET_ENV,
     LOGIN_BASE_URL,
     PROJECT_URL,
     REDIRECT_URI,
+    REDIRECT_URI_ENV,
     SESSION_VERSION,
     TOKEN_RENEWAL_MARGIN_SECONDS,
 )
 from .exceptions import (
     AppTypeNotAcceptedError,
+    BibloError,
     InvalidCredentialsError,
     LoginBlockedError,
     LoginError,
@@ -110,24 +114,73 @@ def default_session_path() -> Path:
     Windows, `~/Library/Application Support/biblo` on macOS, and `$XDG_CONFIG_HOME/biblo`
     (else `~/.config/biblo`) elsewhere.
     """
+    return _config_dir() / "session.json"
+
+
+def default_config_path() -> Path:
+    """The optional settings file: `config.toml` in the folder of `default_session_path`."""
+    return _config_dir() / "config.toml"
+
+
+def _config_dir() -> Path:
     if override := os.environ.get(CONFIG_DIR_ENV):
-        return Path(override) / "session.json"
+        return Path(override)
     if sys.platform.startswith("win"):
         folder = os.environ.get("APPDATA", os.path.expanduser("~"))
     elif sys.platform == "darwin":
         folder = os.path.expanduser("~/Library/Application Support")
     else:
         folder = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
-    return Path(folder, "biblo", "session.json")
+    return Path(folder, "biblo")
 
 
-def client_secret(given: str | None) -> str:
-    """The app's client secret: the one given to the client, else `$BIBLO_CLIENT_SECRET`.
+@dataclass(frozen=True)
+class AppClient:
+    """The OAuth client to log in as: the Biblo app's, unless another is set."""
 
-    The library doesn't ship it, at the request of Det Digitale Folkebibliotek."""
-    if secret := given or os.environ.get(CLIENT_SECRET_ENV):
-        return secret
-    raise MissingClientSecretError
+    client_id: str
+    redirect_uri: str
+    secret: str | None = field(repr=False)
+
+    def required_secret(self) -> str:
+        if self.secret:
+            return self.secret
+        raise MissingClientSecretError(default_config_path())
+
+
+def app_client(
+    client_id: str | None = None,
+    client_secret: str | None = None,
+    redirect_uri: str | None = None,
+) -> AppClient:
+    """The OAuth client, each value from the first that has it: the argument, its `BIBLO_*`
+    environment variable, `config.toml`, and for all but the secret the Biblo app's own.
+
+    The library doesn't ship the secret, at the request of Det Digitale Folkebibliotek.
+    Reading `config.toml` is the one piece of I/O in this module.
+    """
+    saved = _saved_settings()
+
+    def setting(given: str | None, env: str, key: str) -> str | None:
+        return given or os.environ.get(env) or saved.get(key)
+
+    return AppClient(
+        client_id=setting(client_id, CLIENT_ID_ENV, "client_id") or CLIENT_ID,
+        redirect_uri=setting(redirect_uri, REDIRECT_URI_ENV, "redirect_uri") or REDIRECT_URI,
+        secret=setting(client_secret, CLIENT_SECRET_ENV, "client_secret"),
+    )
+
+
+def _saved_settings() -> dict[str, str]:
+    path = default_config_path()
+    try:
+        with path.open("rb") as file:
+            found = tomllib.load(file)
+    except FileNotFoundError:
+        return {}
+    except (OSError, tomllib.TOMLDecodeError) as err:
+        raise BibloError(f"Can't read {path}: {err}") from err
+    return {key: value for key, value in found.items() if isinstance(value, str)}
 
 
 def _new_installation_id() -> str:
@@ -345,10 +398,11 @@ def parse[T](tp: type[T] | Any, data: Any, method: str, path: str) -> T:
 
 def authorize_url(**extra_params: str) -> str:
     """The login.bib.dk page the app opens. Use it for logins that need a browser (MitID)."""
+    app = app_client()
     params = {
         "response_type": "code",
-        "client_id": CLIENT_ID,
-        "redirect_uri": REDIRECT_URI,
+        "client_id": app.client_id,
+        "redirect_uri": app.redirect_uri,
         "force_login": "1",  # the app always sends this
         **extra_params,
     }

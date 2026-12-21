@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Generator, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from importlib.util import find_spec
+from pathlib import Path
 
 import httpx
 import pytest
@@ -44,9 +45,11 @@ def machine_time_zone(name: str) -> Generator[None]:
 
 
 @pytest.fixture(autouse=True)
-def client_secret(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The secret the fake API expects, where a user would put the real one."""
+def client_secret(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The secret the fake API expects, where a user would put the real one, and an empty
+    config folder so the machine's own `config.toml` is never read."""
     monkeypatch.setenv("BIBLO_CLIENT_SECRET", CLIENT_SECRET)
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path / "biblo-config"))
 
 
 @pytest.fixture(autouse=True)

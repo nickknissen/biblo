@@ -10,9 +10,7 @@ from .. import _base, models
 from .._base import Session, Tokens
 from .._constants import (
     API_BASE_URL,
-    CLIENT_ID,
     DEFAULT_TIMEOUT_SECONDS,
-    REDIRECT_URI,
 )
 from ..exceptions import (
     AuthenticationError,
@@ -66,10 +64,12 @@ class AsyncBiblo:
         base_url: str = API_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         user_agent: str | None = None,
+        client_id: str | None = None,
         client_secret: str | None = None,
+        redirect_uri: str | None = None,
     ) -> None:
         self._library_id = library_id
-        self._client_secret = client_secret
+        self._app_client_given = (client_id, client_secret, redirect_uri)
         self._storage = storage
         self._owns_http = http_client is None
         self._http = http_client or httpx.AsyncClient(timeout=timeout)
@@ -148,12 +148,14 @@ class AsyncBiblo:
 
         Raises InvalidCredentialsError if login.bib.dk refuses them.
         """
+        app = self._app_client()
+        app.required_secret()  # before the pincode is sent anywhere
         session = await self._loaded()
         library = library_id or self._default_library(session, account=False)
         if not library:
             raise NoLibraryError("Logging in needs a library_id (see libraries.find())")
         try:
-            code = await password_login_code(self._http, user_id, pincode, library)
+            code = await password_login_code(self._http, user_id, pincode, library, app)
         except httpx.TransportError as err:
             raise BibloConnectionError(
                 f"login.bib.dk could not be reached: {_base.transport_reason(err)}"
@@ -161,20 +163,23 @@ class AsyncBiblo:
         session.library_id = library
         await self.login_with_code(code)
 
-    @staticmethod
-    def authorize_url() -> str:
+    def _app_client(self) -> _base.AppClient:
+        return _base.app_client(*self._app_client_given)
+
+    def authorize_url(self) -> str:
         """The login.bib.dk page to open in a browser for MitID and other browser logins.
 
         After logging in the browser is sent to a `biblo://?code=...` URL it can't open; pass
         that URL (or just the code) to `login_with_code`.
         """
-        return _base.authorize_url()
+        app = self._app_client()
+        return _base.authorize_url(client_id=app.client_id, redirect_uri=app.redirect_uri)
 
     async def login_with_code(self, code_or_redirect_url: str) -> None:
         session = await self._loaded()
         code = _base.code_from_redirect(code_or_redirect_url)
         data = await self._token_request(
-            "/v1/auth/login", {"code": code, "redirect_uri": REDIRECT_URI}
+            "/v1/auth/login", {"code": code, "redirect_uri": self._app_client().redirect_uri}
         )
         session.tokens = Tokens.from_response(data)
         await self._save()
@@ -232,7 +237,8 @@ class AsyncBiblo:
             await self._save()
 
     async def _token_request(self, template: str, form: dict[str, str]) -> dict[str, Any]:
-        secret = _base.client_secret(self._client_secret)
+        app = self._app_client()
+        secret = app.required_secret()
         session = await self._loaded()
         response = await self._send(
             "POST",
@@ -241,7 +247,7 @@ class AsyncBiblo:
             session,
             None,
             data=form,
-            auth=httpx.BasicAuth(CLIENT_ID, secret),
+            auth=httpx.BasicAuth(app.client_id, secret),
         )
         return _base.payload(response)
 

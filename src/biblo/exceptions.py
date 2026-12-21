@@ -27,6 +27,7 @@ BibloError
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from ._constants import PROJECT_URL
@@ -96,12 +97,14 @@ class UnknownMaterialError(BibloError, ValueError):
 
 class MissingClientSecretError(BibloError):
     """Logging in or refreshing the session needs the Biblo app's client secret, which this
-    library doesn't ship. Pass `client_secret=` to the client or set `BIBLO_CLIENT_SECRET`."""
+    library doesn't ship. Pass `client_secret=` to the client, set `BIBLO_CLIENT_SECRET`, or
+    put `client_secret = "..."` in `config.toml` beside the session file."""
 
-    def __init__(self) -> None:
+    def __init__(self, config_path: Path | None = None) -> None:
+        in_file = f', or put client_secret = "..." in {config_path}' if config_path else ""
         super().__init__(
             "logging in needs the Biblo app's client secret, which biblo doesn't include: "
-            "pass client_secret= or set BIBLO_CLIENT_SECRET"
+            f"pass client_secret=, set BIBLO_CLIENT_SECRET{in_file}"
         )
 
 

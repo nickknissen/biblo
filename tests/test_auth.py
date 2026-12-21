@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 from datetime import timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -26,6 +28,7 @@ from biblo import (
     ServerError,
     code_from_redirect,
 )
+from biblo._base import app_client
 from tests.conftest import saved_session
 from tests.fake import CLIENT_SECRET, LIBRARY, PIN, USER, FakeBiblo, _error
 
@@ -424,6 +427,8 @@ async def test_login_without_the_client_secret_says_how_to_give_it(
     with pytest.raises(MissingClientSecretError, match="BIBLO_CLIENT_SECRET"):
         await biblo.login(USER, PIN)
 
+    assert fake.requests == []  # the pincode went nowhere
+
 
 async def test_the_client_secret_can_be_passed_to_the_client(
     fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
@@ -435,3 +440,85 @@ async def test_the_client_secret_can_be_passed_to_the_client(
         await client.login(USER, PIN)
 
     await http.aclose()
+
+
+async def test_the_client_secret_can_be_kept_in_the_config_file(
+    biblo: AsyncBiblo, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("BIBLO_CLIENT_SECRET")
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "config.toml").write_text(f'client_secret = "{CLIENT_SECRET}"\n')
+
+    await biblo.login(USER, PIN)
+
+    assert await biblo.is_logged_in()
+
+
+def test_the_missing_secret_error_names_the_config_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("BIBLO_CLIENT_SECRET")
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+
+    with pytest.raises(MissingClientSecretError) as caught:
+        app_client().required_secret()
+
+    assert str(tmp_path / "config.toml") in str(caught.value)
+
+
+def test_oauth_client_settings_come_from_argument_then_environment_then_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    assert app_client().client_id.startswith("204936c7")
+    assert app_client().redirect_uri == "biblo://"
+
+    (tmp_path / "config.toml").write_text('client_id = "from-file"\nredirect_uri = "file://"\n')
+    assert app_client().client_id == "from-file"
+
+    monkeypatch.setenv("BIBLO_CLIENT_ID", "from-env")
+    assert app_client().client_id == "from-env"
+    assert app_client(client_id="given").client_id == "given"
+    assert app_client().redirect_uri == "file://"
+
+
+def test_a_config_file_that_is_not_toml_is_a_biblo_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "config.toml").write_text('client_secret = "unfinished\n')
+
+    with pytest.raises(BibloError, match=r"config\.toml") as caught:
+        app_client()
+
+    assert "unfinished" not in str(caught.value)
+
+
+def test_the_client_secret_is_not_in_the_oauth_clients_repr() -> None:
+    assert "s3cret" not in repr(app_client(client_secret="s3cret"))
+
+
+async def test_another_oauth_client_is_used_for_the_whole_login() -> None:
+    seen: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(500, json={})
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handle))
+    async with AsyncBiblo(
+        http_client=http,
+        client_id="mine",
+        client_secret="s3cret",
+        redirect_uri="https://example.test/cb",
+    ) as client:
+        url = client.authorize_url()
+        with pytest.raises(BibloError):
+            await client.login_with_code("code-1")
+    await http.aclose()
+
+    assert "client_id=mine" in url
+    assert "redirect_uri=https%3A%2F%2Fexample.test%2Fcb" in url
+    expected = base64.b64encode(b"mine:s3cret").decode()
+    assert seen[0].headers["authorization"] == f"Basic {expected}"
+    assert b"redirect_uri=https%3A%2F%2Fexample.test%2Fcb" in seen[0].content

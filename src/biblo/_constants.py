@@ -17,9 +17,11 @@ LOGIN_BASE_URL = "https://login.bib.dk"
 
 CLIENT_ID = "204936c7-d008-4d90-884b-0134a9918c3d"
 """With the client secret, HTTP Basic auth for the API's /v1/auth/login and
-/v1/auth/token-refresh. The secret is not in this library: see `_base.client_secret`."""
+/v1/auth/token-refresh. The secret is not in this library: see `_base.app_client`."""
 
+CLIENT_ID_ENV = "BIBLO_CLIENT_ID"
 CLIENT_SECRET_ENV = "BIBLO_CLIENT_SECRET"
+REDIRECT_URI_ENV = "BIBLO_REDIRECT_URI"
 
 REDIRECT_URI = "biblo://"
 

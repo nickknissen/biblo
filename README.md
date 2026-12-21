@@ -87,8 +87,16 @@ session's tokens are, in `~/.config/biblo/session.json` (readable only by you; o
 folder with `BIBLO_CONFIG_DIR`). For MitID, use `biblo auth login --web`.
 
 Logging in, and keeping a session alive, needs the Biblo app's client secret. At the request
-of Det Digitale Folkebibliotek it is not part of this library: set `BIBLO_CLIENT_SECRET`, or
-pass `client_secret=` to `Biblo`/`AsyncBiblo`. Searching and browsing work without it.
+of Det Digitale Folkebibliotek it is not part of this library. Give it once in `config.toml`
+beside the session file (`~/.config/biblo/config.toml`):
+
+```toml
+client_secret = "..."
+```
+
+or set `BIBLO_CLIENT_SECRET`, or pass `client_secret=` to `Biblo`/`AsyncBiblo`. Searching and
+browsing work without it. To log in as another OAuth client than the app's, set `client_id`
+and `redirect_uri` the same three ways (`BIBLO_CLIENT_ID`, `BIBLO_REDIRECT_URI`).
 
 Exit codes: 0 ok, 1 error, 2 bad usage, 4 not logged in.
 
