@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from biblo.helpers import (
     days_until_due,
+    due_day,
     edition,
     external_lender,
     is_overdue,
@@ -51,6 +52,11 @@ def test_due_date_is_taken_in_danish_time() -> None:
     assert days_until_due(loan_due("2026-07-01T22:30:00.000Z"), today=date(2026, 7, 2)) == 0
     # 00:30Z is 01:30 the same day in Copenhagen.
     assert days_until_due(loan_due("2026-12-24T00:30:00.000Z"), today=date(2026, 12, 24)) == 0
+
+
+def test_due_day_is_the_danish_calendar_date() -> None:
+    assert due_day(loan_due("2026-12-23T22:59:59.999Z")) == date(2026, 12, 23)
+    assert due_day(loan_due("2026-12-23T23:30:00.000Z")) == date(2026, 12, 24)
 
 
 def test_physical_loans_too() -> None:

@@ -20,6 +20,7 @@ from .models import Loan, Record, ReservationItem, Work
 __all__ = [
     "ExternalLender",
     "days_until_due",
+    "due_day",
     "edition",
     "external_lender",
     "is_overdue",
@@ -42,16 +43,24 @@ def _danish_today() -> date:
     return datetime.now(DANISH_TIME).date()
 
 
+def due_day(loan: Loan) -> date:
+    """The day `loan` is due: its due date's calendar date in Danish time (Europe/Copenhagen).
+
+    The time of day in the API's timestamp is not a deadline, so a loan due at 23:00 UTC is
+    due the next day in Denmark, wherever the code runs.
+    """
+    return _danish_date(loan.due_date)
+
+
 def days_until_due(loan: Loan, today: date | None = None) -> int:
     """Whole days from `today` to the day `loan` is due: 0 on the due day, negative once overdue.
 
-    The due date is its calendar date in Danish time (Europe/Copenhagen); the time of day in
-    the API's timestamp is not a deadline. `today` defaults to the current date in Danish
-    time, so the answer doesn't depend on the machine's time zone. Works for digital and
-    physical loans.
+    The due date is `due_day(loan)`. `today` defaults to the current date in Danish time, so
+    the answer doesn't depend on the machine's time zone. Works for digital and physical
+    loans.
     """
     start = _danish_today() if today is None else _danish_date(today)
-    return (_danish_date(loan.due_date) - start).days
+    return (due_day(loan) - start).days
 
 
 def is_overdue(loan: Loan, today: date | None = None) -> bool:
