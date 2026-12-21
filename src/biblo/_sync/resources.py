@@ -43,7 +43,7 @@ class Resource:
         self._client = client
 
 
-def _digital_and_physical[T: m.Loan | m.ReservationItem](
+def _digital_and_physical[T: m.ListedLoan | m.ReservationItem](
     client: Biblo, listing: type[list[T]], template: str, library_id: str | None
 ) -> list[T]:
     """An account listing as Biblo sees it, then the physical items only Mit Biblo sees
@@ -427,9 +427,15 @@ class Account(Resource):
 
 
 class Loans(Resource):
-    def list(self, library_id: str | None = None) -> builtins.list[m.Loan]:
-        """Digital loans, then physical ones."""
-        return _digital_and_physical(self._client, list[m.Loan], f"{LIB}/account/loans", library_id)
+    def list(self, library_id: str | None = None) -> builtins.list[m.ListedLoan]:
+        """Digital loans, then physical ones.
+
+        From the v2 list the apps use since 1.6: each is a `Loan` that also has `type`
+        (`interLibrary` when sent from another library), `material_id` (a physical copy's
+        barcode) and `record.periodical`."""
+        return _digital_and_physical(
+            self._client, list[m.ListedLoan], "/v2/agencies/{agencyId}/account/loans", library_id
+        )
 
     def borrow(self, record_id: str, library_id: str | None = None) -> m.Loan:
         """Borrow a digital record (e-book, audiobook, podcast). Counts against the quota.

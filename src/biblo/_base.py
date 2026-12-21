@@ -219,8 +219,16 @@ def material_facets(material: Material | Iterable[Material] | None) -> list[str]
     return [MATERIAL_FACETS[cast(Material, value)] for value in wanted]
 
 
+# Endpoints the apps call that the spec doesn't describe (it stopped being public in
+# 2026-12), with the app types a real request was answered under.
+UNLISTED_APP_TYPES: dict[tuple[str, str], tuple[str, ...]] = {
+    # Each lists its own items, as v1 does (recorded 2026-12-21).
+    ("GET", "/v2/agencies/{agencyId}/account/loans"): ("mybiblo", "biblo", "biblogo"),
+}
+
+
 def _accepted_app_types(method: str, path: str) -> tuple[str, ...] | None:
-    if found := ACCEPTED_APP_TYPES.get((method, path)):
+    if found := ACCEPTED_APP_TYPES.get((method, path)) or UNLISTED_APP_TYPES.get((method, path)):
         return found
     for pattern, accepted in _endpoint_patterns():
         if pattern.fullmatch(f"{method} {path}"):
@@ -237,7 +245,8 @@ def _endpoint_patterns() -> list[tuple[re.Pattern[str], tuple[str, ...]]]:
         literal_parts = re.split(r"\{\w+\}", f"{method} {path}")
         return re.compile("[^/]+".join(map(re.escape, literal_parts)))
 
-    endpoints = sorted(ACCEPTED_APP_TYPES.items(), key=lambda item: item[0][1].count("{"))
+    known = ACCEPTED_APP_TYPES | UNLISTED_APP_TYPES
+    endpoints = sorted(known.items(), key=lambda item: item[0][1].count("{"))
     return [(pattern(*key), accepted) for key, accepted in endpoints]
 
 

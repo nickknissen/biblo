@@ -294,10 +294,11 @@ def test_reservations_and_loans_show_physical_items(
     assert code == 0, err
     ids = [loan["id"] for loan in json.loads(out)]  # by due date
     assert ids == [
-        "TestLoan000000000002",
         "TestLoan000000000003",
+        "TestLoan000000000004",
         DIGITAL_LOAN_ID,
         *PHYSICAL_LOAN_IDS,
+        "TestLoan000000000001",
     ]
 
 
@@ -305,7 +306,8 @@ def test_reservations_and_loans_show_physical_items(
 def physical_loans(fake: FakeBiblo) -> None:
     """p-loan-1 can be renewed; p-loan-2 can't, so the API leaves it out of its answer."""
     refused: dict[str, Any] = json.loads(json.dumps(PHYSICAL_LOAN))
-    refused.update(id="p-loan-2", isRenewable=False)
+    refused["id"] = "p-loan-2"
+    refused["details"]["isRenewable"] = False
     refused["record"]["title"] = "En anden bog"
     fake.loans["mybiblo"] += [PHYSICAL_LOAN, refused]
 
@@ -351,7 +353,8 @@ def test_renew_fails_when_nothing_was_renewed(run: Run, logged_in: None) -> None
 def test_renew_all_renews_only_renewable_loans(run: Run, fake: FakeBiblo, logged_in: None) -> None:
     code, _, err = run("renew", "--all")
     assert code == 0, err
-    assert fake.api_requests("/renew")[-1].url.params.get_list("loanIds") == ["p-loan-1"]
+    renewable = [*PHYSICAL_LOAN_IDS[:2], PHYSICAL_LOAN_IDS[3], "p-loan-1"]  # the 3rd isn't
+    assert fake.api_requests("/renew")[-1].url.params.get_list("loanIds") == renewable
     assert "En trykt bog: due 2027-01-07" in err
 
 
@@ -365,9 +368,21 @@ def test_renewing_a_digital_loan_says_digital_loans_cannot_be_renewed(
     assert "Could not resolve request" not in err
 
 
+def test_loans_mark_an_interlibrary_loan(run: Run, fake: FakeBiblo, logged_in: None) -> None:
+    [loan, *_] = fake.loans["mybiblo"]
+    loan["details"]["type"] = "interLibrary"
+    code, out, err = run("loans")
+    assert code == 0, err
+    assert out.count("from another library") == 1
+
+
 def test_loans_show_the_due_date_in_danish_time(run: Run, fake: FakeBiblo, logged_in: None) -> None:
     # 23:30Z on the 23rd is 00:30 on the 24th in Copenhagen; the machine runs on UTC.
-    fake.loans["biblo"] = [{**fake.loans["biblo"][0], "dueDate": "2026-12-23T23:30:00.000Z"}]
+    [loan, *_] = fake.loans["biblo"]
+    fake.loans["biblo"] = [
+        {**loan, "details": {**loan["details"], "dueDate": "2026-12-23T23:30:00.000Z"}}
+    ]
+    fake.loans["mybiblo"] = []
     with machine_time_zone("UTC"):
         code, out, err = run("loans")
     assert code == 0, err

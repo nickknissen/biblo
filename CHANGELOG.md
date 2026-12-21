@@ -22,6 +22,12 @@ All notable changes to this project. The format follows
 
 ### Changed
 
+- `loans.list()` reads the v2 loan list (`/v2/agencies/{agencyId}/account/loans`), which
+  the 1.6 apps use instead of v1's. It returns `models.ListedLoan`, a `Loan` with three more
+  fields: `type` (`"interLibrary"` for a loan sent from another library, else
+  `"singleLibrary"`), `material_id` (a physical copy's barcode) and `periodical` (which
+  issue). Code written for `Loan` works unchanged. `biblo loans` marks inter-library loans
+  "from another library", and `--json` includes the new fields.
 - `biblo work` links to records lent outside Biblo ("Borrow in eReolen Global: <url>")
   instead of suggesting `biblo borrow` for them, and `biblo borrow` says where to borrow
   such a title instead of "Not found" (#25).

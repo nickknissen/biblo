@@ -36,6 +36,7 @@ ACCOUNT_FIXTURES = {
 # Made-up personal values, standing in for a real account's.
 NAME, EMAIL, PHONE = "Jens Peter Hansen", "jens.hansen@mail.example", "29876543"
 CLAIM, MESSAGE = "Bør017", "6f0c2a49-3a8e-4bd4-9a51-1c2d3e4f5a6b"
+BARCODE = "537201"
 
 
 @pytest.fixture(scope="module")
@@ -80,7 +81,9 @@ def with_real_values(fake: FakeBiblo) -> None:
     )
     for listed in fake.loans.values():
         for loan in listed:
-            loan["id"] = "real-loan-" + loan["record"]["recordId"].split(":")[1]
+            loan["id"] = "real-loan-" + loan["record"]["catalogue"]["recordId"].split(":")[1]
+            if "materialId" in loan["details"]:
+                loan["details"]["materialId"] = BARCODE + loan["id"][-4:]
     for i, reservation in enumerate(fake.reservations["mybiblo"]):
         reservation["id"] = f"55500000{i}"
     fake.reservations["mybiblo"][0]["claim"]["id"] = CLAIM
@@ -117,7 +120,7 @@ def test_personal_values_are_replaced_and_ids_link_up(
     assert run() == 0
     files = written(tmp_path)
     text = "".join((tmp_path / "out" / f"{name}.json").read_text() for name in files)
-    for real in (NAME, EMAIL, PHONE, CLAIM, MESSAGE, "real-loan-", "55500000"):
+    for real in (NAME, EMAIL, PHONE, CLAIM, MESSAGE, BARCODE, "real-loan-", "55500000"):
         assert real not in text
 
     account = files["account"]["body"]["data"]
@@ -128,12 +131,17 @@ def test_personal_values_are_replaced_and_ids_link_up(
 
     # The same loan has the same placeholder under Biblo and Biblo GO.
     def loan_ids(name: str) -> dict[str, str]:
-        return {loan["record"]["recordId"]: loan["id"] for loan in files[name]["body"]["data"]}
+        listed = files[name]["body"]["data"]
+        return {loan["record"]["catalogue"]["recordId"]: loan["id"] for loan in listed}
 
     biblo, biblogo = loan_ids("account_loans"), loan_ids("account_loans_biblogo")
-    assert len(set(biblo.values())) == 3
+    assert len(set(biblo.values())) == 4
     assert all(loan_id.startswith("TestLoan") for loan_id in biblo.values())
     assert biblogo == {record: biblo[record] for record in biblogo}
+    physical = files["account_loans_mybiblo"]["body"]["data"]
+    assert [loan["details"]["materialId"] for loan in physical] == [
+        f"TestMaterial000{n}" for n in (1, 2, 3, 4)
+    ]
 
     [ready, *_] = files["account_reservations_mybiblo"]["body"]["data"]
     assert ready["id"] == "900000001"
@@ -162,56 +170,29 @@ def test_only_the_named_fixtures_are_captured(run: Any, fake: FakeBiblo, tmp_pat
         "account_loans_biblogo",
         "account_loans_mybiblo",
     }
-    assert {r.url.path for r in fake.requests} == {"/v1/agencies/763000/account/loans"}
+    assert {r.url.path for r in fake.requests} == {"/v2/agencies/763000/account/loans"}
 
 
 def test_an_unlisted_endpoint_a_type_refuses_is_skipped(
     run: Any, fake: FakeBiblo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The fake knows no v2 path, so every app type is refused: nothing written, no failure."""
-    assert run("account_loans_v2") == 0
+    """The fake has no v2 reservations, so every app type is refused: nothing written, and
+    no failure."""
+    assert run("account_reservations_v2") == 0
     assert written(tmp_path) == {}
     assert {r.headers["x-app-type"] for r in fake.requests} == {"biblo", "biblogo", "mybiblo"}
-    assert "account_loans_v2 as mybiblo: HTTP 404, skipped" in capsys.readouterr().out
+    assert "account_reservations_v2 as mybiblo: HTTP 404, skipped" in capsys.readouterr().out
 
 
-def test_v2_ids_are_replaced_like_v1s(
-    run: Any,
-    fake: FakeBiblo,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """v2 moves the dates into `details`; its ids still get v1's placeholders."""
-    with_real_values(fake)
-    v1_handle = fake.handle
-
-    def handle(request: httpx.Request) -> httpx.Response:
-        if not request.url.path.startswith("/v2/"):
-            return v1_handle(request)
-        loans = fake.loans[request.headers["x-app-type"]]
-        data = [
-            {
-                "id": loan["id"],
-                "details": {
-                    "type": "singleLibrary",
-                    "loanDate": loan["loanDate"],
-                    "dueDate": loan["dueDate"],
-                    "materialId": "3274618390",
-                },
-                "record": {"title": loan["record"]["title"]},
-            }
-            for loan in loans
-        ]
-        return httpx.Response(200, json={"data": data})
-
-    monkeypatch.setattr(fake, "handle", handle)
-    assert run("account_loans", "account_loans_v2") == 0
-    files = written(tmp_path)
-    v1 = {loan["record"]["title"]: loan["id"] for loan in files["account_loans"]["body"]["data"]}
-    v2 = files["account_loans_v2"]["body"]["data"]
-    assert {loan["record"]["title"]: loan["id"] for loan in v2} == v1
-    assert all(loan_id.startswith("TestLoan") for loan_id in v1.values())
-    assert {loan["details"]["materialId"] for loan in v2} == {"TestMaterial0001"}
+def test_a_v2_reservation_id_is_replaced(capture: ModuleType) -> None:
+    """v2 moves the dates into `details`; the id beside it is still recognised."""
+    listed = {
+        "id": "555000001",
+        "details": {"type": "singleLibrary", "reservationDate": "2026-11-20T13:22:34.151Z"},
+        "record": {"title": "Thinking in Systems"},
+    }
+    [anonymised] = capture.Anonymiser().anonymise([listed], "account_reservations_v2")
+    assert anonymised["id"] == "900000001"
 
 
 def test_an_answer_the_same_as_biblos_replaces_an_old_variant(

@@ -3,8 +3,8 @@
 Catalogue endpoints answer with real responses recorded by scripts/capture_fixtures.py.
 Account endpoints start from a real account's anonymised responses (tests/fixtures/README.md),
 each as the asking app type saw it. What that account didn't hold (a digital reservation, a
-renewable physical loan) is made up below, shaped like what the real API returned (#3), for
-tests to add.
+printed book of a made-up record) is made up below, shaped like what the real API returned
+(#3), for tests to add.
 """
 
 from __future__ import annotations
@@ -48,15 +48,16 @@ def recorded_per_app_type(name: str) -> dict[str, list[dict[str, Any]]]:
     return {app_type: recorded(name, app_type)["data"] for app_type in APP_TYPES}
 
 
-# The recorded account (tests/fixtures/README.md): 3 digital loans listed under "biblo",
-# 2 of them under "biblogo"; 4 physical loans, only under "mybiblo" (recorded later, after
-# the pickup); 3 physical reservations, only under "mybiblo", the first ready for pickup.
-DIGITAL_LOAN_ID = "TestLoan000000000001"  # Støj, borrowed under "biblo"
-PHYSICAL_LOAN_IDS = [f"TestLoan00000000000{n}" for n in (4, 5, 6, 7)]
+# The recorded account (tests/fixtures/README.md): 4 digital loans listed under "biblo",
+# 3 of them under "biblogo"; 4 physical loans, only under "mybiblo", the third not
+# renewable; 3 physical reservations, only under "mybiblo", the first ready for pickup.
+# Loans are as the v2 list gives them.
+DIGITAL_LOAN_IDS = [f"TestLoan00000000000{n}" for n in (1, 2, 3, 4)]
+DIGITAL_LOAN_ID = DIGITAL_LOAN_IDS[1]  # Støj, borrowed under "biblo"
+PHYSICAL_LOAN_IDS = [f"TestLoan00000000000{n}" for n in (5, 6, 7, 8)]
 RESERVATION_IDS = ["900000001", "900000002", "900000003"]
 
-# Made up: the recorded account had no digital reservation, and its physical loans were not
-# yet renewable.
+# Made up: the recorded account had no digital reservation.
 RESERVATION = {
     "id": "r-1",
     "reservationDate": "2026-11-01T10:00:00.000Z",
@@ -81,23 +82,37 @@ EXTERNAL_URL = "http://link.overdrive.com/?websiteID=100515&titleID=2766628"
 PRINTED_BOOK = {"display": "bog", "displayWithPronoun": "Denne bog", "category": "BOOKS"}
 # A made-up printed book: fixtures carry no real account's ids (#3).
 PHYSICAL_RECORD = "870970-basis:99999901"
-# A physical loan, as `x-app-type: mybiblo` lists them (shape recorded 2026-11-20, #3).
-PHYSICAL_LOAN = {
+# A physical loan, as `x-app-type: mybiblo` lists them in v2 (account_loans_mybiblo.json).
+PHYSICAL_LOAN: dict[str, Any] = {
     "id": "p-loan-1",
-    "loanDate": "2026-11-12T10:00:00.000Z",
-    "dueDate": "2026-12-10T10:00:00.000Z",
-    "isRenewable": True,
+    "details": {
+        "type": "singleLibrary",
+        "loanDate": "2026-11-12T10:00:00.000Z",
+        "dueDate": "2026-12-10T10:00:00.000Z",
+        "isRenewable": True,
+        "materialId": "TestMaterial9001",
+    },
     "record": {
-        "recordId": PHYSICAL_RECORD,
-        "workId": "work-of:870970-basis:99999901",
         "title": "En trykt bog",
         "author": "En Forfatter",
         "publishYear": "2024",
-        "materialType": PRINTED_BOOK,
-        "blueTitle": False,
-        "series": False,
+        "catalogue": {
+            "workId": "work-of:870970-basis:99999901",
+            "recordId": PHYSICAL_RECORD,
+            "materialType": PRINTED_BOOK,
+            "blueTitle": False,
+            "series": False,
+        },
     },
 }
+
+
+def v1_loan(loan: dict[str, Any]) -> dict[str, Any]:
+    """A v2 listed loan in v1's shape, which a renewal answers with."""
+    details = {k: v for k, v in loan["details"].items() if k not in ("type", "materialId")}
+    record = {k: v for k, v in loan["record"].items() if k not in ("catalogue", "periodical")}
+    return {"id": loan["id"], **details, "record": {**record, **loan["record"]["catalogue"]}}
+
 
 # Made up: no physical renewal has been recorded yet (#8). The spec gives `renewalStatus` no
 # values and the apps never read it (#27), so this value is invented, not the API's.
@@ -269,6 +284,10 @@ class FakeBiblo:
             if (denied := self._check_bearer(request)) is not None:
                 return denied
             return self._account(request)
+        if (method, path) == ("GET", f"/v2/agencies/{LIBRARY}/account/loans"):
+            if (denied := self._check_bearer(request)) is not None:
+                return denied
+            return self._account(request)
         return _error(404, 4000, "NOT_FOUND", f"Cannot find any route matching [{method}] {path}")
 
     def _search(self, request: httpx.Request) -> httpx.Response:
@@ -300,7 +319,7 @@ class FakeBiblo:
             return httpx.Response(200, json={"data": self.quotas})
         if (method, path) == ("GET", f"{base}/fees"):
             return httpx.Response(200, json={"data": self.fees})
-        if (method, path) == ("GET", f"{base}/loans"):
+        if (method, path) == ("GET", f"/v2/agencies/{LIBRARY}/account/loans"):
             return httpx.Response(200, json={"data": self.loans[app_type]})
         if (method, path) == ("POST", f"{base}/loans"):
             body = json.loads(request.content)
@@ -318,9 +337,9 @@ class FakeBiblo:
             # A refused renewal is left out of `data`; the apps judge by that alone (#27).
             # Refused here: an id Mit Biblo doesn't list, or a loan that isn't renewable.
             renewable = {
-                loan["id"]: loan
+                loan["id"]: v1_loan(loan)
                 for loan in self.loans["mybiblo"]
-                if loan.get("isRenewable") is not False
+                if loan["details"].get("isRenewable") is not False
             }
             return httpx.Response(
                 200,

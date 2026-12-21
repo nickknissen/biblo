@@ -181,7 +181,8 @@ The app's backend, `https://api.detdigitalefolkebibliotek.dk`, publishes its Ope
 library: branches, events, Scan & Loan) and Biblo Go, and some endpoints only answer one of
 them; the client sends the right `x-app-type` for each. The header also picks the data:
 only Mit Biblo sees physical loans and reservations, so `loans.list()` and
-`reservations.list()` ask as both apps and merge the answers, digital items first. The API
+`reservations.list()` ask as both apps and merge the answers, digital items first. Loans
+come from the v2 list the apps use since 1.6, which the spec doesn't describe. The API
 key, app version and login.bib.dk OAuth client are the ones every copy of the Android app
 ships (`src/biblo/_constants.py`).
 

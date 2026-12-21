@@ -35,8 +35,8 @@ from pydantic import BaseModel
 
 from biblo import AsyncBiblo, AsyncFileTokenStorage, BibloError
 from biblo import models as m
-from biblo._app_types import ACCEPTED_APP_TYPES, DEFAULT_APP_TYPE
-from biblo._base import CATALOGUE_APP_TYPES
+from biblo._app_types import DEFAULT_APP_TYPE
+from biblo._base import CATALOGUE_APP_TYPES, _accepted_app_types
 from biblo.models._lenient import record_drift
 from biblo.types import Catalogue
 
@@ -125,8 +125,9 @@ class Crawler:
     differences: list[Difference] = field(default_factory=list)
 
     def app_types_for(self, template: str) -> list[str | None]:
-        """The chosen app types `GET template` accepts; [None] if the spec doesn't list it."""
-        accepted = ACCEPTED_APP_TYPES.get(("GET", template))
+        """The chosen app types `GET template` accepts; [None] if neither the spec nor
+        `UNLISTED_APP_TYPES` lists it."""
+        accepted = _accepted_app_types("GET", template)
         if accepted is None:
             return [None]
         return [app_type for app_type in self.app_types if app_type in accepted]
@@ -409,7 +410,8 @@ async def crawl_account(c: Crawler, b: AsyncBiblo) -> None:
     await each("fees", f"{LIB}/account/fees", get(list[m.Fee], f"{LIB}/account/fees"))
     await each("quotas", f"{LIB}/account/quotas", get(m.QuotaSummary, f"{LIB}/account/quotas"))
     # One listing per app type, not the merged one loans.list() and reservations.list() give.
-    await each("loans", f"{LIB}/account/loans", get(list[m.Loan], f"{LIB}/account/loans"))
+    template = "/v2/agencies/{agencyId}/account/loans"
+    await each("loans", template, get(list[m.ListedLoan], template))
     template = f"{LIB}/account/reservations"
     await each("reservations", template, get(list[m.ReservationItem], template))
     await each(

@@ -82,7 +82,6 @@ ENDPOINTS = {
 # Each is a GET in ACCEPTED_APP_TYPES. {agencyId} is the session's login library.
 ACCOUNT_ENDPOINTS = {
     "account": "/v1/agencies/{agencyId}/account",
-    "account_loans": "/v1/agencies/{agencyId}/account/loans",
     "account_reservations": "/v1/agencies/{agencyId}/account/reservations",
     "account_fees": "/v1/agencies/{agencyId}/account/fees",
     "account_quotas": "/v1/agencies/{agencyId}/account/quotas",
@@ -91,9 +90,10 @@ ACCOUNT_ENDPOINTS = {
 }
 # Not in the spec (it was closed in 2026-12, before these appeared in the 1.6 apps), so which
 # app types they accept is unknown: each is asked under all three, and a refusal is printed
-# and skipped rather than failing the capture.
+# and skipped rather than failing the capture. `loans.list()` reads v2's loans; no app reads
+# v2's reservations yet, so they are recorded only to watch them.
 UNLISTED_ACCOUNT_ENDPOINTS = {
-    "account_loans_v2": "/v2/agencies/{agencyId}/account/loans",
+    "account_loans": "/v2/agencies/{agencyId}/account/loans",
     "account_reservations_v2": "/v2/agencies/{agencyId}/account/reservations",
 }
 APP_TYPES = ("biblo", "biblogo", "mybiblo")
