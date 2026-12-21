@@ -23,6 +23,10 @@
     "nullable": true,
     "reason": "Content categories send null (2026-11-20)."
   },
+  "ElementRecommendation.title": {
+    "nullable": true,
+    "reason": "Content categories send null for some recommendations (2026-12-14, when the weekly live test first failed on it)."
+  },
   "ElementVideo.title": {
     "nullable": true,
     "reason": "Content categories send null for some videos (2026-11-20)."
