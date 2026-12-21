@@ -37,6 +37,8 @@ jobs:
   # Read-only, anonymous calls to the real API, parsed strictly. A failure means the API
   # changed: see tests/test_live.py.
   live:
+    # The real API, so only weekly: a push or pull request must not depend on it being up.
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
