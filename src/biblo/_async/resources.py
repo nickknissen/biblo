@@ -42,7 +42,7 @@ class AsyncResource:
         self._client = client
 
 
-async def _digital_and_physical[T: m.Loan | m.ReservationItem](
+async def _digital_and_physical[T: m.ListedLoan | m.ReservationItem](
     client: AsyncBiblo, listing: type[list[T]], template: str, library_id: str | None
 ) -> list[T]:
     """An account listing as Biblo sees it, then the physical items only Mit Biblo sees
@@ -436,10 +436,14 @@ class AsyncAccount(AsyncResource):
 
 
 class AsyncLoans(AsyncResource):
-    async def list(self, library_id: str | None = None) -> builtins.list[m.Loan]:
-        """Digital loans, then physical ones."""
+    async def list(self, library_id: str | None = None) -> builtins.list[m.ListedLoan]:
+        """Digital loans, then physical ones.
+
+        From the v2 list the apps use since 1.6: each is a `Loan` that also has `type`
+        (`interLibrary` when sent from another library), `material_id` (a physical copy's
+        barcode) and `record.periodical`."""
         return await _digital_and_physical(
-            self._client, list[m.Loan], f"{LIB}/account/loans", library_id
+            self._client, list[m.ListedLoan], "/v2/agencies/{agencyId}/account/loans", library_id
         )
 
     async def borrow(self, record_id: str, library_id: str | None = None) -> m.Loan:

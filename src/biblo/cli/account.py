@@ -98,7 +98,10 @@ def loans(library: LibraryOption = None, as_json: JsonOption = False) -> None:
     for loan in found:
         r = loan.record
         renew = "" if loan.is_renewable is not False else " [dim](not renewable)[/dim]"
-        t.add_row(r.title, r.author or "", r.material_type.display, due(loan) + renew, loan.id)
+        lent = " [dim](from another library)[/dim]" if loan.type == "interLibrary" else ""
+        t.add_row(
+            r.title, r.author or "", r.material_type.display + lent, due(loan) + renew, loan.id
+        )
     console.print(t)
 
 

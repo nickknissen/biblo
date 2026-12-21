@@ -24,6 +24,7 @@ from biblo.models import _lenient
 from biblo.models._lenient import record_drift
 from tests.fake import (
     DIGITAL_LOAN_ID,
+    DIGITAL_LOAN_IDS,
     EXTERNAL_RECORD,
     EXTERNAL_URL,
     LIBRARY,
@@ -97,9 +98,11 @@ def test_branch_names_in_the_sync_client(sync_biblo: Biblo) -> None:
 
 async def test_loans(logged_in: AsyncBiblo, fake: FakeBiblo) -> None:
     loans = await logged_in.loans.list()
-    assert loans[0].id == DIGITAL_LOAN_ID
-    assert loans[0].record.title.startswith("Støj")
-    assert loans[0].due_date.tzinfo is not None
+    assert loans[1].id == DIGITAL_LOAN_ID
+    assert loans[1].record.title.startswith("Støj")
+    assert loans[1].record.shelfmark == "13.16"
+    assert loans[1].due_date.tzinfo is not None
+    assert loans[1].type == "singleLibrary"
 
     loan = await logged_in.loans.borrow("870970-basis:141629433")
     assert loan.record.record_id == "870970-basis:141629433"
@@ -147,7 +150,8 @@ async def test_other_404s_from_borrowing_stay_as_they_are(
 async def test_a_loan_left_out_of_the_renewal_answer_was_not_renewed(
     logged_in: AsyncBiblo, fake: FakeBiblo
 ) -> None:
-    refused = {**PHYSICAL_LOAN, "id": "p-loan-2", "isRenewable": False}
+    details = {**PHYSICAL_LOAN["details"], "isRenewable": False}
+    refused = {**PHYSICAL_LOAN, "id": "p-loan-2", "details": details}
     fake.loans["mybiblo"] += [PHYSICAL_LOAN, refused]
     renewed = await logged_in.loans.renew(["p-loan-1", "p-loan-2", "no-such-loan"])
     assert [r.loan_details.id for r in renewed] == ["p-loan-1"]
@@ -205,9 +209,6 @@ async def test_the_old_periodical_parameters_are_gone(logged_in: AsyncBiblo) -> 
         await logged_in.reservations.create("870970-basis:141661116", volume_number="2")  # ty: ignore[unknown-argument]
 
 
-DIGITAL_LOAN_IDS = [DIGITAL_LOAN_ID, "TestLoan000000000002", "TestLoan000000000003"]
-
-
 async def test_account_listings_include_physical_items(
     logged_in: AsyncBiblo, fake: FakeBiblo
 ) -> None:
@@ -225,7 +226,9 @@ async def test_account_listings_include_physical_items(
     ]
     loans = await logged_in.loans.list()
     assert [loan.id for loan in loans] == [*DIGITAL_LOAN_IDS, *PHYSICAL_LOAN_IDS]
-    assert {loan.record.material_type.category for loan in loans[3:]} == {"BOOKS"}
+    assert {loan.record.material_type.category for loan in loans[4:]} == {"BOOKS"}
+    assert [loan.material_id for loan in loans[3:5]] == [None, "TestMaterial0001"]
+    assert [loan.is_renewable for loan in loans[4:]] == [True, True, False, True]
 
 
 async def test_an_item_listed_under_both_app_types_appears_once(
@@ -375,5 +378,5 @@ def test_sync_client_mirrors_the_async_one(sync_biblo: Biblo, fake: FakeBiblo) -
     works = list(sync_biblo.catalog.iter_search("potter", page_size=5, max_results=6))
     assert len(works) == 6
     sync_biblo.login("0102031234", "1234")
-    assert sync_biblo.loans.list()[0].id == DIGITAL_LOAN_ID
+    assert sync_biblo.loans.list()[1].id == DIGITAL_LOAN_ID
     assert fake.api_requests("/account/loans")[-1].headers["authorization"] == "Bearer access-1"

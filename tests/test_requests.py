@@ -307,7 +307,7 @@ async def test_account_calls_use_the_login_library_not_the_clients_default(
 ) -> None:
     logged_in._library_id = "710100"  # e.g. browsing Copenhagen's catalogue
     await logged_in.loans.list()
-    assert fake.api_requests("/account/loans")[-1].url.path.startswith(f"/v1/agencies/{LIBRARY}/")
+    assert fake.api_requests("/account/loans")[-1].url.path.startswith(f"/v2/agencies/{LIBRARY}/")
 
 
 @pytest.mark.parametrize(

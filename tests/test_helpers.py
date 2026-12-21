@@ -12,7 +12,7 @@ from biblo.helpers import (
     is_ready_for_pickup,
     work_url,
 )
-from biblo.models import Loan, Record, ReservationItem, Work
+from biblo.models import ListedLoan, Record, ReservationItem, Work
 from tests.conftest import machine_time_zone
 from tests.fake import EXTERNAL_URL, PHYSICAL_LOAN, fixture
 
@@ -20,9 +20,9 @@ DANISH = ZoneInfo("Europe/Copenhagen")
 LOAN = fixture("account_loans")["data"][0]  # a recorded digital loan
 
 
-def loan_due(due: str, base: dict[str, Any] | None = None) -> Loan:
+def loan_due(due: str, base: dict[str, Any] | None = None) -> ListedLoan:
     base = LOAN if base is None else base
-    return Loan.model_validate({**base, "dueDate": due})
+    return ListedLoan.model_validate({**base, "details": {**base["details"], "dueDate": due}})
 
 
 def test_due_today_is_zero_and_not_overdue() -> None:

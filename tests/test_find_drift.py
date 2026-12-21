@@ -29,7 +29,7 @@ async def test_account_is_crawled_under_each_accepted_app_type(
     every = {"biblo", "biblogo", "mybiblo"}
     assert sent[lib] == sent[f"{lib}/fees"] == every
     assert sent[f"{lib}/quotas"] == {"biblo", "biblogo"}
-    assert sent[f"{lib}/loans"] == sent[f"{lib}/reservations"] == every
+    assert sent[f"/v2/agencies/{LIBRARY}/account/loans"] == sent[f"{lib}/reservations"] == every
     assert sent["/v1/user/favorites"] == every
     assert sent["/v1/user/messages"] == {"biblo", "mybiblo"}
     assert {r.method for r in fake.api_requests()} == {"GET"}

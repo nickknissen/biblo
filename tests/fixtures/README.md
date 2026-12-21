@@ -35,6 +35,7 @@ every real value and every line of the maintainer's `never-commit.txt`, which
 | --- | --- |
 | account `name`, `email.emailAddress`, `phoneNumber.phoneNumber` | `Test Låner`, `laaner1@example.com`, `12345671` |
 | loan `id` (20 characters) | `TestLoan000000000001`, ... |
+| loan `details.materialId` (a physical copy's barcode) | `TestMaterial0001`, ... |
 | reservation `id` (9 digits) | `900000001`, ... |
 | `claim.id` (the pickup shelf, e.g. a branch code plus a number) | `Xxx001` |
 | message `id` (UUID) | `00000000-0000-4000-8000-000000000001` |
@@ -43,24 +44,29 @@ Kept as public data: library and branch ids (`DK-763004`) and branch names, work
 ids, titles, dates, and the library's message texts.
 
 **What the account held:**
-- 3 digital loans: online audiobooks, all blue titles. Two were borrowed in the Biblo GO app
-  (`biblogo`) on 2026-11-21. The third (`TestLoan000000000001`, Kahneman et al.'s *Støj*,
-  `870970-basis:39283662`) was borrowed through the API under `biblo` just before the capture.
-  The borrow's answer is in `account_borrow.json` (`POST account/loans` with `{"recordId": ...}`).
+- Digital loans: online audiobooks. Three were borrowed in the Biblo GO app (`biblogo`). The
+  fourth (Kahneman et al.'s *Støj*, `870970-basis:39283662`, `TestLoan000000000002`) was
+  borrowed through the API under `biblo` just before the capture. The borrow's answer is in
+  `account_borrow.json` (`POST account/loans` with `{"recordId": ...}`); its id was changed
+  by hand from `...01` to `...02` on 2026-12-21 to match the loans below.
 - 3 physical reservations, all books: one `READY_FOR_PICKUP` with a `claim`, and two
   `RESERVED` with `claim: null`.
-- 4 physical loans (picture books, `TestLoan000000000004` to `...07`) in
-  `account_loans_mybiblo.json` only. That file was recorded later, on 2026-11-28 with
-  `capture_fixtures.py --session`, after reserved books were picked up; the other files
-  were kept, as they hold the account's only recorded `READY_FOR_PICKUP` reservation. The
-  loans were `isRenewable: false` right after borrowing. Their real ids are 10 digits.
 - 4 favorites, no fees, and one unseen message.
 
+**The loans (`account_loans*.json`)** are the v2 list (`GET /v2/agencies/{agencyId}/account/loans`),
+recorded on 2026-12-21 with `capture_fixtures.py --session`; the other files were kept, as
+they hold the account's only recorded `READY_FOR_PICKUP` reservation. The 1.6 apps list
+loans from v2 only; the spec, closed by then, doesn't describe it. Each loan has its dates,
+`isRenewable`, `materialId` and `type` (`singleLibrary`, or `interLibrary`) under `details`,
+and the record's ids under `record.catalogue`. 4 digital loans (`TestLoan000000000001` to
+`...04`) and 4 physical ones (picture books, `...05` to `...08`, the third not renewable,
+real ids 10 digits). Digital loans have neither `isRenewable` nor `materialId`.
+
 **What the app types showed:**
-- `account_loans` (`biblo`) lists all 3 digital loans. `account_loans_biblogo` lists only
-  the 2 borrowed in Biblo GO, so a loan made under `biblo` is not listed under `biblogo`.
+- `account_loans` (`biblo`) lists all 4 digital loans. `account_loans_biblogo` lists only
+  the 3 borrowed in Biblo GO, so a loan made under `biblo` is not listed under `biblogo`.
   `account_loans_mybiblo` lists only the physical loans: Mit Biblo lists no digital loans,
-  and the other app types no physical ones.
+  and the other app types no physical ones. v1 split them the same way.
 - Physical reservations are listed only under `mybiblo`, with `physical.pickupBranch` as a
   branch id. The digital listings are empty.
 - `favorites*` lists the same 4 works under each app type, but each work's `materialTypes`,
