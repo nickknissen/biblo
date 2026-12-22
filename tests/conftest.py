@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Generator, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from importlib.util import find_spec
+from pathlib import Path
 
 import httpx
 import pytest
@@ -13,7 +14,7 @@ import pytest
 from biblo import AsyncBiblo, AsyncMemoryTokenStorage, Biblo, MemoryTokenStorage
 from biblo._base import Session, Tokens
 from biblo.models._lenient import strict
-from tests.fake import LIBRARY, FakeBiblo
+from tests.fake import API_KEY, CLIENT_SECRET, LIBRARY, FakeBiblo
 
 # The Home Assistant tests need its environment: uv sync --no-default-groups --group ha.
 collect_ignore = [] if find_spec("homeassistant") else ["ha"]
@@ -41,6 +42,22 @@ def machine_time_zone(name: str) -> Generator[None]:
         else:
             os.environ["TZ"] = before
         time.tzset()
+
+
+@pytest.fixture(autouse=True)
+def app_keys(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The keys the fake API expects, where a user would put the real ones, and an empty
+    config folder so the machine's own `config.toml` is never read.
+
+    Live tests keep the machine's: the real keys, from `BIBLO_API_KEY` (a secret in CI) or
+    `config.toml`."""
+    if request.node.get_closest_marker("live"):
+        return
+    monkeypatch.setenv("BIBLO_API_KEY", API_KEY)
+    monkeypatch.setenv("BIBLO_CLIENT_SECRET", CLIENT_SECRET)
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path / "biblo-config"))
 
 
 @pytest.fixture(autouse=True)

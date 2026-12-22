@@ -74,6 +74,9 @@ jobs:
           python-version: "3.14.9"
       - run: uv sync --locked
       - run: uv run pytest -m live
+        env:
+          # The Biblo app's API key is not in the repo: without the secret, the tests skip.
+          BIBLO_API_KEY: ${{ secrets.BIBLO_API_KEY }}
       - name: Has the published spec changed?
         run: |
           curl -sf https://api.detdigitalefolkebibliotek.dk/_openapi.json \

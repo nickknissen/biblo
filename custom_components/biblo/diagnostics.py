@@ -6,7 +6,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_PIN
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_USER_ID
+from .const import CONF_API_KEY, CONF_CLIENT_SECRET, CONF_USER_ID
 from .coordinator import BibloConfigEntry
 
 # What a library user borrows and reserves is private, so titles and everything that
@@ -15,6 +15,8 @@ from .coordinator import BibloConfigEntry
 TO_REDACT = {
     CONF_USER_ID,
     CONF_PIN,
+    CONF_API_KEY,
+    CONF_CLIENT_SECRET,
     "title",
     "unique_id",
     "id",

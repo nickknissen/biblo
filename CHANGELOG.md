@@ -6,6 +6,31 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** biblo no longer includes the Biblo app's API key and client secret, at the
+  request of Det Digitale Folkebibliotek. Every call needs the API key, and logging in and
+  refreshing a session need the client secret. Give them in `config.toml` beside the
+  session file (`api_key = "..."`, `client_secret = "..."`), in `BIBLO_API_KEY` and
+  `BIBLO_CLIENT_SECRET`, or as `api_key=` and `client_secret=` to `Biblo`/`AsyncBiblo`.
+  Without them, calls raise the new `biblo.MissingKeyError` (with `key`) and send nothing,
+  not even the pincode. See "The API key and client secret" in the README.
+- **Breaking:** the Home Assistant integration asks for the API key, then the library, card
+  number, pincode and client secret; a second account reuses the first one's keys.
+  Accounts added with 0.4 stop updating and ask for the keys and the pincode. A
+  reauthentication can also replace keys that have changed. The diagnostics leave the
+  keys out.
+- **Breaking:** `authorize_url()` on the clients is no longer a static method: call it on a
+  client, or use `biblo.authorize_url()`.
+
+### Added
+
+- The OAuth client the library logs in as can be set: `client_id=` and `redirect_uri=` on
+  `Biblo`/`AsyncBiblo`, else `BIBLO_CLIENT_ID` and `BIBLO_REDIRECT_URI`, else the same keys
+  in `config.toml`. They default to the Biblo app's.
+- `read_config_file=False` on `Biblo`/`AsyncBiblo` keeps the client from reading
+  `config.toml`, e.g. in an event loop where reading a file would block.
+
 ## [0.4.1] - 2026-12-22
 
 ### Added

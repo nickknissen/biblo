@@ -125,6 +125,11 @@ def main(
             client.close()
 
 
+def _api_key() -> str:
+    """The Biblo app's API key, from `BIBLO_API_KEY` or `config.toml`: not in the repo."""
+    return _base.app_client().required_api_key()
+
+
 # ------------------------------------------------------------------------------ anonymous
 
 
@@ -135,7 +140,9 @@ def capture_anonymous(wanted: set[str], http: httpx.Client, out: Path) -> None:
         if wanted and name not in wanted:
             continue
         params = dict(params)
-        headers = _base.headers("GET", template, "fixture-capture", None, _base.api_user_agent())
+        headers = _base.headers(
+            "GET", template, "fixture-capture", None, _base.api_user_agent(), _api_key()
+        )
         if forced := params.pop("_app_type", None):
             headers["x-app-type"] = forced
         path = _base.fill_path(template, {"agencyId": LIBRARY})
@@ -197,6 +204,7 @@ def capture_account(session_file: Path, wanted: set[str], http: httpx.Client, ou
                 session.installation_id,
                 session.tokens,
                 _base.api_user_agent("fixture-capture"),
+                _api_key(),
                 app_type,
             )
             response = http.get(f"{API_BASE_URL}{path}", headers=headers)

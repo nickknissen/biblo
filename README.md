@@ -39,6 +39,27 @@ uvx --from 'biblo[cli]' biblo search "harry potter" -l vejle   # try it without 
 
 Python 3.12 or newer.
 
+## The API key and client secret
+
+biblo talks to the API as the Biblo app does, with the app's API key (on every request) and
+client secret (to log in and keep a session alive). At the request of Det Digitale
+Folkebibliotek, which runs the API, biblo no longer includes them, and this project
+doesn't publish them or explain how to get them. DDF is looking at how clients like biblo
+can get keys of their own; this section will say how once that is settled.
+
+If you have them, give them once in `config.toml` beside the session file
+(`~/.config/biblo/config.toml`, or `$BIBLO_CONFIG_DIR/config.toml`):
+
+```toml
+api_key = "..."
+client_secret = "..."
+```
+
+or set `BIBLO_API_KEY` and `BIBLO_CLIENT_SECRET`, or pass `api_key=` and `client_secret=` to
+`Biblo`/`AsyncBiblo`. Without them, calls raise `biblo.MissingKeyError` and send nothing.
+To log in as another OAuth client than the app's, set `client_id` and `redirect_uri` the
+same three ways (`BIBLO_CLIENT_ID`, `BIBLO_REDIRECT_URI`).
+
 ## Home Assistant
 
 The Biblo integration shows your loans, the next due date, your reservations and which are

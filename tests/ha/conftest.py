@@ -10,24 +10,35 @@ from homeassistant.core import HomeAssistant, State
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.biblo.const import (
+    CONF_API_KEY,
+    CONF_CLIENT_SECRET,
     CONF_LIBRARY,
     CONF_LIBRARY_NAME,
     CONF_USER_ID,
     DOMAIN,
 )
-from tests.fake import LIBRARY, PIN, USER, FakeBiblo
+from tests.fake import API_KEY, CLIENT_SECRET, LIBRARY, PIN, USER, FakeBiblo
 
 type SetupIntegration = Callable[[], Awaitable[MockConfigEntry]]
 
 LIBRARY_NAME = "Vejle Bibliotekerne"
 ACCOUNT_NAME = "Test Låner"  # the recorded account's (anonymised) name
 UNIQUE_ID = "0123456789abcdef0123456789abcdef"
+KEYS = {CONF_API_KEY: API_KEY, CONF_CLIENT_SECRET: CLIENT_SECRET}
 ENTRY_DATA = {
     CONF_LIBRARY: LIBRARY,
     CONF_LIBRARY_NAME: LIBRARY_NAME,
     CONF_USER_ID: USER,
     CONF_PIN: PIN,
+    **KEYS,
 }
+
+
+@pytest.fixture(autouse=True)
+def no_keys_from_the_environment(app_keys: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the integration use the entry's keys, not the ones tests/conftest.py sets."""
+    monkeypatch.delenv("BIBLO_API_KEY")
+    monkeypatch.delenv("BIBLO_CLIENT_SECRET")
 
 
 @pytest.fixture(autouse=True)

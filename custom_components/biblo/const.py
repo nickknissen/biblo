@@ -13,6 +13,9 @@ PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.SENSOR]
 CONF_LIBRARY = "library"
 CONF_LIBRARY_NAME = "library_name"
 CONF_USER_ID = "user_id"
+# The Biblo app's keys, which the library doesn't ship: every entry stores them.
+CONF_API_KEY = "api_key"
+CONF_CLIENT_SECRET = "client_secret"
 
 # Loans and reservations change a few times a week; a reservation becoming ready is the
 # most urgent of them, and the library also sends an email or text message for it.

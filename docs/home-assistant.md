@@ -23,9 +23,25 @@ The integration needs Home Assistant 2026.11 or later.
 
 | Field | What to enter |
 | --- | --- |
+| API key | The Biblo app's API key (see below). Asked first; the list of libraries needs it. |
 | Library | The library you borrow from, usually your municipality's. |
 | Card number or CPR number | What you log in to the Biblo app with. |
 | Pincode | Your library card's pincode. |
+| Client secret | The Biblo app's client secret (see below). |
+
+An account added after the first reuses its keys and doesn't ask for them.
+
+### The API key and client secret
+
+The integration talks to the API as the Biblo app does, with the app's API key and client
+secret. At the request of Det Digitale Folkebibliotek, which runs the API, biblo no longer
+includes them, and this project doesn't publish them or explain how to get them. DDF is
+looking at how clients like biblo can get keys of their own; this section will say how
+once that is settled.
+
+**Upgrading from 0.4:** after the update and restart, accounts added with 0.4 stop
+updating and ask for the keys and the pincode (the entry shows that it needs
+reauthenticating). If the keys change later, reauthenticating lets you enter new ones.
 
 Logging in with MitID is not supported: the integration has to log in again on its own, and
 MitID needs you. Ask your library for a pincode if you don't have one.
@@ -33,8 +49,9 @@ MitID needs you. Ask your library for a pincode if you don't have one.
 Each account is its own entry, so a family can add one per library card. The entry is named
 after the account holder.
 
-The card number or CPR number and the pincode are kept in Home Assistant's configuration,
-like any integration's password, so it can log in again when the session ends.
+The card number or CPR number, the pincode and the keys are kept in Home Assistant's
+configuration, like any integration's password, so it can log in again when the session
+ends.
 
 ## Entities
 
@@ -102,6 +119,8 @@ until then, so a wrong pincode doesn't get your card blocked.
 
 ## Troubleshooting
 
+- **The API refused the API key or the client secret**: check them. If DDF has changed
+  them, reauthenticate the entry and enter the new ones.
 - **Wrong card number, CPR number or pincode**: try them in the Biblo app first.
 - **Too many failed logins**: login.bib.dk blocks logging in for a while after several wrong
   pincodes. Wait, then try again.
@@ -116,8 +135,8 @@ until then, so a wrong pincode doesn't get your card blocked.
   wrong. The diagnostics name the field and the error, never the value, so a report helps
   fix it. You can also ignore it; it goes away when the integration is updated.
 - For a bug report, download the entry's diagnostics: they leave out your card number,
-  pincode, name and what you borrow, and keep the dates and types that show what went wrong.
-  Report at <https://github.com/nickknissen/biblo/issues>.
+  pincode, the keys, your name and what you borrow, and keep the dates and types that show
+  what went wrong. Report at <https://github.com/nickknissen/biblo/issues>.
 
 ## Removal
 

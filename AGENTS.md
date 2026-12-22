@@ -81,5 +81,9 @@ the Home Assistant Marketplace installs.
   not the client's default (`AsyncBiblo._call`).
 - Errors raised to users are `BibloError` subclasses, never raw httpx/pydantic errors.
 - Tokens must not appear in reprs, logs or error messages.
+- The Biblo app's API key and client secret are never committed, in code, fixtures, docs or
+  issues, nor are instructions for extracting them (DDF's request, 2026-12). Users give them
+  (`_base.app_client`); tests use the made-up ones in `tests/fake.py`. Live tests and
+  scripts read the real ones from `BIBLO_API_KEY`/`BIBLO_CLIENT_SECRET` or `config.toml`.
 - The CLI (`src/biblo/cli/`) uses the sync client; every listing supports `--json`; exit
   codes: 1 error, 2 usage, 4 not logged in.

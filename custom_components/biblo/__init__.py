@@ -1,9 +1,10 @@
 """The Biblo integration: a Danish public library account's loans and reservations."""
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 
 from .client import create_client
-from .const import CONF_LIBRARY, PLATFORMS
+from .const import CONF_API_KEY, CONF_CLIENT_SECRET, CONF_LIBRARY, DOMAIN, PLATFORMS
 from .coordinator import BibloConfigEntry, BibloCoordinator
 from .issues import async_update_succeeded
 from .token_storage import HomeAssistantTokenStorage
@@ -12,8 +13,14 @@ from .unexpected_values import UnexpectedValues, async_remove_unexpected_values
 
 async def async_setup_entry(hass: HomeAssistant, entry: BibloConfigEntry) -> bool:
     """Set up Biblo from a config entry."""
+    if not (entry.data.get(CONF_API_KEY) and entry.data.get(CONF_CLIENT_SECRET)):
+        # Added before biblo stopped shipping the app's keys: ask for them.
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="keys_missing"
+        )
     client = create_client(
         hass,
+        entry.data,
         entry.data[CONF_LIBRARY],
         storage=HomeAssistantTokenStorage(hass, entry.entry_id),
     )
