@@ -11,6 +11,7 @@ BibloError
 ├── NoLibraryError              no library given (also a ValueError)
 ├── UnknownCatalogueError       catalogue= not a types.Catalogue (also a ValueError)
 ├── UnknownMaterialError        material= not a types.Material (also a ValueError)
+├── UnsupportedLinkError        catalog.related() given another link (also a ValueError)
 ├── NotLoggedInError *          an account call without a (still valid) session
 ├── BibloConnectionError        the API or login.bib.dk could not be reached
 ├── ResponseValidationError     the API sent data that doesn't match its spec
@@ -94,6 +95,11 @@ class UnknownCatalogueError(BibloError, ValueError):
 
 class UnknownMaterialError(BibloError, ValueError):
     """`material=` was not one of `types.Material`; nothing was sent."""
+
+
+class UnsupportedLinkError(BibloError, ValueError):
+    """`catalog.related()` was given a link that isn't to works by an author or narrator, a
+    series or recommendations; nothing was sent."""
 
 
 class MissingKeyError(BibloError):

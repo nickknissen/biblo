@@ -56,6 +56,7 @@ MORE = "More"
 
 app.command(rich_help_panel=CATALOG)(catalog.search)
 app.command(rich_help_panel=CATALOG)(catalog.work)
+app.command(rich_help_panel=CATALOG)(catalog.related)
 app.command(rich_help_panel=ACCOUNT)(account.loans)
 app.command(rich_help_panel=ACCOUNT)(account.borrow)
 app.command(rich_help_panel=ACCOUNT)(account.renew)

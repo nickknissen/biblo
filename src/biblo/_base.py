@@ -15,7 +15,7 @@ from functools import cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, cast, get_args
-from urllib.parse import parse_qs, quote, urlencode, urlparse
+from urllib.parse import parse_qs, parse_qsl, quote, unquote, urlencode, urlparse, urlsplit
 
 import httpx
 from pydantic import TypeAdapter, ValidationError
@@ -45,9 +45,10 @@ from .exceptions import (
     ResponseValidationError,
     UnknownCatalogueError,
     UnknownMaterialError,
+    UnsupportedLinkError,
     api_error,
 )
-from .types import Catalogue, Material
+from .types import Catalogue, Material, Related
 
 try:
     VERSION = version("biblo")
@@ -311,6 +312,9 @@ def material_facets(material: Material | Iterable[Material] | None) -> list[str]
 UNLISTED_APP_TYPES: dict[tuple[str, str], tuple[str, ...]] = {
     # Each lists its own items, as v1 does (recorded 2026-12-21).
     ("GET", "/v2/agencies/{agencyId}/account/loans"): ("mybiblo", "biblo", "biblogo"),
+    # A work's AUTHOR and NARRATOR links (`Work.related`); each app type answers from its own
+    # catalogue (probed 2026-12-22).
+    ("GET", "/v1/agencies/{agencyId}/search/query"): ("mybiblo", "biblo", "biblogo"),
 }
 
 
@@ -371,6 +375,35 @@ def headers(
 def fill_path(template: str, params: dict[str, str]) -> str:
     """`/v1/agencies/{agencyId}` with agencyId="763000" -> `/v1/agencies/763000`."""
     return re.sub(r"\{(\w+)\}", lambda m: quote(str(params[m.group(1)]), safe=":"), template)
+
+
+_RELATED_PATHS: list[tuple[re.Pattern[str], Related | None]] = [
+    (re.compile(r"/v1/agencies/(\d+)/search/query"), None),
+    (re.compile(r"/v1/agencies/(\d+)/series/([^/]+)"), "series"),
+    (re.compile(r"/v1/agencies/(\d+)/works/([^/]+)/recommendations"), "recommendations"),
+]
+
+
+def related_target(url: str) -> tuple[Related, str, str]:
+    """What a `Link.url` from `Work.related` lists: `(kind, library id, value)`, where value is
+    the author's or narrator's name as the link gives it, the series id or the work id.
+
+    Raises UnsupportedLinkError for any other link, including one to another host."""
+    parts = urlsplit(url)
+    if not parts.scheme and not parts.netloc:
+        for pattern, kind in _RELATED_PATHS:
+            if not (match := pattern.fullmatch(parts.path)):
+                continue
+            library_id = match.group(1)
+            if kind is not None:
+                return kind, library_id, unquote(match.group(2))
+            params = dict(parse_qsl(parts.query))
+            for name in ("author", "narrator"):
+                if params.get(name):
+                    return cast(Related, name), library_id, params[name]
+    raise UnsupportedLinkError(
+        f"Not a link to works by an author or narrator, a series or recommendations: {url}"
+    )
 
 
 def query(params: dict[str, Any] | None) -> dict[str, Any]:

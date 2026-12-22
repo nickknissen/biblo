@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Annotated, cast, get_args
 
 import typer
 from rich.markup import escape
 
-from ..helpers import external_lender
-from ..types import SEARCH_FILTER_PARAMS, Catalogue, Material, SearchBy, SearchFilters
+from ..exceptions import BibloError
+from ..helpers import external_lender, person_name
+from ..models import WorkLight
+from ..types import SEARCH_FILTER_PARAMS, Catalogue, Material, Related, SearchBy, SearchFilters
 from ._output import console, join, people, print_json, table
 from ._state import JsonOption, LibraryOption, UsageError, client
 
@@ -73,6 +76,10 @@ def search(
                 **chosen,
             )
         )
+    _print_works(works, as_json)
+
+
+def _print_works(works: Sequence[WorkLight], as_json: bool) -> None:
     if as_json:
         print_json(works)
         return
@@ -164,6 +171,50 @@ def work(
         console.print("[dim]Borrow with: biblo borrow <record id>[/dim]")
     for lender in dict.fromkeys(lender for lender in lenders if lender):
         console.print(f"Borrow in {escape(lender.source)}: {escape(lender.url)}", soft_wrap=True)
+    for link in w.related or []:
+        if kind := RELATED_KINDS.get(link.type):
+            label = RELATED_LABELS[kind].format(escape(person_name(link.title or "")))
+            console.print(f"[dim]{label}: biblo related {w.id} {kind}[/dim]", soft_wrap=True)
+
+
+# A work's related link types, and the kind `biblo related` takes for each.
+RELATED_KINDS: dict[str, Related] = {
+    "AUTHOR": "author",
+    "NARRATOR": "narrator",
+    "SERIES": "series",
+    "RECOMMENDATION": "recommendations",
+}
+RELATED_LABELS: dict[Related, str] = {
+    "author": "More by {}",
+    "narrator": "More read by {}",
+    "series": "The series {}",
+    "recommendations": "Works like this",
+}
+
+
+def related(
+    work_id: Annotated[str, typer.Argument(help="A work id, e.g. work-of:870970-basis:22252852")],
+    kind: Annotated[
+        str, typer.Argument(help="author, narrator, series or recommendations", metavar="KIND")
+    ],
+    catalogue: CatalogueOption = "digital",
+    library: LibraryOption = None,
+    as_json: JsonOption = False,
+) -> None:
+    """List more by a work's author or narrator, the rest of its series, or works like it.
+
+    The author and narrator lists hold up to 10 works."""
+    kinds = get_args(Related)
+    if kind not in kinds:
+        raise UsageError(f"KIND must be {', '.join(kinds[:-1])} or {kinds[-1]}")
+    chosen = _catalogue(catalogue)
+    with client(library) as biblo:
+        w = biblo.catalog.work(work_id, catalogue=chosen)
+        link = next((li for li in w.related or [] if RELATED_KINDS.get(li.type) == kind), None)
+        if link is None:
+            raise BibloError(f"{w.title} has no {kind} link")
+        works = biblo.catalog.related(link, catalogue=chosen)
+    _print_works(works, as_json)
 
 
 def _yes(value: bool) -> str:

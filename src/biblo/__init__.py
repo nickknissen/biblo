@@ -39,6 +39,7 @@ from .exceptions import (
     ServerError,
     UnknownCatalogueError,
     UnknownMaterialError,
+    UnsupportedLinkError,
 )
 from .models._lenient import Drift, record_drift
 from .types import Catalogue, Material
@@ -79,6 +80,7 @@ __all__ = [
     "Tokens",
     "UnknownCatalogueError",
     "UnknownMaterialError",
+    "UnsupportedLinkError",
     "__version__",
     "authorize_url",
     "code_from_redirect",
