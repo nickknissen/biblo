@@ -8,6 +8,15 @@ All notable changes to this project. The format follows
 
 ### Added
 
+- A Home Assistant integration, installed from this repo through the Marketplace (HACS):
+  sensors for your loans, the next due date, your reservations and the ready ones, and a
+  calendar of due dates, for digital and physical items. It needs Home Assistant 2026.11.
+  See [docs/home-assistant.md](docs/home-assistant.md). It raises a repair when the API's
+  answers stay unreadable for a day, and asks for a report when the API sends a field in an
+  unexpected form, with the field (never its value) in the diagnostics.
+- `biblo.helpers.due_day(loan)`: the day a loan is due, in Danish time.
+- `biblo.record_drift()` and `biblo.Drift(model, field, error, value)`: the values the API
+  sent that didn't match the models and were kept as sent, collected while the block runs.
 - A refused login tells why, from login.bib.dk's error code instead of its page's text:
   `InvalidCredentialsError` has `code` (e.g. `"bonfd"`, wrong card number/CPR or pincode;
   `"bnimu"`, not living in the library's municipality) and `retries_left`, and

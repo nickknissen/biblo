@@ -44,8 +44,13 @@ Users never see these as errors: `Lenient` keeps the raw value and logs at DEBUG
 
 ## Tests
 
-- `uv run python scripts/check.py` runs what CI runs (ruff format, ruff, ty, generate
-  --check, pytest on the newest Python and on 3.12).
+- `uv run python scripts/check.py` runs CI's lint and library jobs (ruff format, ruff, ty,
+  generate --check, pytest on the newest Python and on 3.12).
+- `scripts/ha-test.sh` runs CI's ha-test job for the Home Assistant integration
+  (`custom_components/biblo/`, `tests/ha/`) in `.venv-ha`, from the `ha` dependency group:
+  ty, mypy --strict and pytest inside Home Assistant 2026.11. Run it after changing either
+  the integration or what it uses of the library. `custom_components/ruff.toml` holds Home
+  Assistant core's lint rules.
 - `tests/fake.py` serves recorded responses (`tests/fixtures/`, see its README) and a fake
   login.bib.dk. Account endpoints answer with a real account's anonymised responses, each as
   the asking `x-app-type` saw it; the few items that account lacked are made up in `fake.py`.
@@ -65,8 +70,10 @@ Users never see these as errors: `Lenient` keeps the raw value and logs at DEBUG
 
 Add user-visible changes to `## [Unreleased]` in CHANGELOG.md in the same change. Only
 release when the maintainer asks: `uv run python scripts/release.py X.Y.Z` (try `--dry-run`)
-turns that section into the version's, bumps, commits, pushes and creates the GitHub
-release; publishing it uploads to PyPI (.github/workflows/publish.yml).
+turns that section into the version's, bumps (the integration's `manifest.json` too: it
+pins `biblo==X.Y.Z`), commits, pushes and creates the GitHub release; publishing it uploads
+to PyPI (.github/workflows/publish.yml). The tag is also the integration's release, which
+the Home Assistant Marketplace installs.
 
 ## Design rules
 

@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Log ind på din bibliotekskonto som i Biblo-appen: med dit lånernummer eller CPR-nummer og din pinkode.",
+        "data": {
+          "library": "Bibliotek",
+          "user_id": "Lånernummer eller CPR-nummer",
+          "pin": "Pinkode"
+        },
+        "data_description": {
+          "library": "Biblioteket du låner fra, som regel din kommunes.",
+          "user_id": "Dit lånernummer eller dit CPR-nummer.",
+          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen."
+        }
+      },
+      "reauth_confirm": {
+        "description": "{library} godtager ikke længere pinkoden for {name}. Indtast den pinkode, du bruger i Biblo-appen nu.",
+        "data": {
+          "pin": "Pinkode"
+        },
+        "data_description": {
+          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Forkert lånernummer, CPR-nummer eller pinkode.",
+      "login_blocked": "For mange mislykkede logins. Biblioteket spærrer for login et stykke tid; prøv igen senere.",
+      "cannot_connect": "Kunne ikke få forbindelse til biblioteket. Prøv igen senere.",
+      "unknown": "Biblioteket svarede uventet. Prøv igen senere."
+    },
+    "abort": {
+      "already_configured": "Denne bibliotekskonto er allerede tilføjet.",
+      "cannot_connect": "Kunne ikke hente listen over biblioteker. Prøv igen senere.",
+      "reauth_successful": "Pinkoden er opdateret."
+    }
+  },
+  "entity": {
+    "calendar": {
+      "due_dates": {
+        "name": "Afleveringsdatoer"
+      }
+    },
+    "sensor": {
+      "loans": {
+        "name": "Lån",
+        "unit_of_measurement": "lån",
+        "state_attributes": {
+          "loans": {
+            "name": "Lån"
+          }
+        }
+      },
+      "next_due_date": {
+        "name": "Næste afleveringsdato",
+        "state_attributes": {
+          "titles": {
+            "name": "Titler"
+          }
+        }
+      },
+      "reservations": {
+        "name": "Reserveringer",
+        "unit_of_measurement": "reserveringer",
+        "state_attributes": {
+          "reservations": {
+            "name": "Reserveringer"
+          }
+        }
+      },
+      "ready_reservations": {
+        "name": "Klar til afhentning",
+        "unit_of_measurement": "reserveringer",
+        "state_attributes": {
+          "reservations": {
+            "name": "Reserveringer"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Biblioteket afviste login: {error}"
+    },
+    "update_failed": {
+      "message": "Kunne ikke hente lån og reserveringer: {error}"
+    }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "Biblo forstår ikke længere bibliotekets svar",
+      "description": "Kontoen {account} er ikke blevet opdateret i et døgn, fordi Biblos API svarer på en måde, integrationen ikke forstår:\n\n{error}\n\nAPI'et er sandsynligvis ændret. Opdater Biblo i Markedspladsen. Har du allerede den nyeste version, så rapportér problemet og vedhæft integrationens diagnosticering. Beskeden forsvinder af sig selv, når en opdatering lykkes."
+    },
+    "unexpected_values": {
+      "title": "Hjælp Biblo med at læse bibliotekets svar",
+      "description": "Biblos API sendte noget for kontoen {account} i en form, integrationen ikke forventede ({fields}). Integrationen virker stadig, men det, den viser fra de felter, kan være forkert.\n\nDu kan hjælpe: download integrationens diagnosticering og vedhæft den til et issue. Den nævner felterne og hvad der var uventet, aldrig værdierne. Diagnosticeringen udelader dit lånernummer eller CPR-nummer, din pinkode, dit navn og titler og forfattere på det, du låner og reserverer, men viser afleveringsdatoer og materialetyper.\n\nDu kan ignorere beskeden. Den forsvinder også, når Biblo bliver opdateret."
+    }
+  }
+}

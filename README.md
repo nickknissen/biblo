@@ -34,6 +34,15 @@ uvx --from 'biblo[cli]' biblo search "harry potter" -l vejle   # try it without 
 
 Python 3.12 or newer.
 
+## Home Assistant
+
+The Biblo integration shows your loans, the next due date, your reservations and which are
+ready, and a calendar of due dates, for digital and physical items alike. It needs Home
+Assistant 2026.11 or later. In the Marketplace (HACS), add it from the GitHub link
+`https://github.com/nickknissen/biblo` as an **Integration**, restart, then add **Biblo**
+under **Settings > Devices & services**. Details, examples and limitations are in
+[docs/home-assistant.md](https://github.com/nickknissen/biblo/blob/main/docs/home-assistant.md).
+
 ## Command line
 
 Everything a library belongs to takes `--library`/`-l` with an id or (part of) a name:
@@ -116,6 +125,8 @@ snake_case fields (`loan.due_date`, a timezone-aware `datetime`). Fields and enu
 spec doesn't know yet are kept rather than rejected, and if the API sends something its spec
 doesn't allow (it sometimes sends `null` for a promised string), that one value is passed
 through as sent and logged at DEBUG on the `biblo` logger instead of failing the whole call.
+`with biblo.record_drift() as drift:` collects those values as `Drift(model, field, error,
+value)`, for an app that wants to report them; `error` never holds the value.
 
 **Helpers.** `biblo.helpers` has small functions for what most integrations work out from
 the models: `days_until_due(loan)` and `is_overdue(loan)` (by the due date in Danish time),
@@ -193,9 +204,14 @@ the `biblo://?code=...` redirect is caught, and the code is exchanged at `/v1/au
 
 ```console
 uv sync
-uv run python scripts/check.py           # everything CI runs
+uv run python scripts/check.py           # CI's lint and library tests
+scripts/ha-test.sh                       # CI's Home Assistant job, in .venv-ha
 uv run pytest -m live                    # read-only checks against the real API
 ```
+
+The Home Assistant integration (`custom_components/biblo/`) is linted as Home Assistant core
+is, and its tests (`tests/ha/`) run the real library against the fake API in `tests/fake.py`
+inside Home Assistant 2026.11, with Python 3.14.
 
 The models (`src/biblo/models/_generated.py`), the app-type table and the whole sync client
 (`src/biblo/_sync/`) are generated: edit `src/biblo/_async/` or `spec/`, then run
@@ -203,8 +219,10 @@ The models (`src/biblo/models/_generated.py`), the app-type table and the whole 
 [AGENTS.md](https://github.com/nickknissen/biblo/blob/main/AGENTS.md) for the details.
 
 Releasing: describe the changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md),
-then `uv run python scripts/release.py X.Y.Z` bumps the version, commits, pushes and creates
-the GitHub release with those notes; publishing the release uploads it to PyPI.
+then `uv run python scripts/release.py X.Y.Z` bumps the version (and the integration's
+`manifest.json`, which pins the library at it), commits, pushes and creates the GitHub
+release with those notes; publishing the release uploads it to PyPI. The same release is the
+integration's.
 
 ## License
 

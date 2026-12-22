@@ -48,6 +48,7 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev"]
+conflicts = [[{ group = "dev" }, { group = "ha" }]]
 # datamodel-code-generator caps isort below 9, but scripts/generate.py runs it with
 # --formatters builtin, so isort is never used; this lets the lock take current isort.
 override-dependencies = ["isort>=9"]
@@ -71,7 +72,9 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["live: calls the real Biblo API; run with -m live"]
-addopts = "-m 'not live'"
+# Home Assistant aliases httpx to httpx2 when imported; respx's plugin would import the
+# real httpx first. tests/ha uses respx.mock directly.
+addopts = "-m 'not live' -p no:respx"
 
 # Models are generated from the API's OpenAPI spec by scripts/generate.py; don't edit
 # src/biblo/models/_generated.py by hand. Choices favour parsing over validating: unknown
@@ -115,6 +118,8 @@ python-version = "3.12"
 
 [tool.ty.src]
 include = ["src/", "tests/"]
+# Home Assistant needs Python 3.14 and its own environment: CI's ha-test job checks these.
+exclude = ["tests/ha/"]
 
 [dependency-groups]
 dev = [
@@ -126,3 +131,16 @@ dev = [
     "ruff>=0.17.3",
     "ty>=0.0.92",
 ]
+# The Home Assistant integration's tests (custom_components/, tests/ha/), on Python 3.14.
+ha = [
+    "mypy>=2.4.0",
+    # Pins Home Assistant 2026.11.1. The bluetooth extra pins the Bluetooth packages that
+    # pytest-homeassistant patches in every test to that release's.
+    "pytest-homeassistant[bluetooth]==2026.11.1",
+    "respx>=0.22.0",
+    "ty>=0.0.92",
+]
+
+# The library supports Python 3.12 and up; Home Assistant, and so its tests, needs 3.14.2.
+[tool.uv.dependency-groups]
+ha = { requires-python = ">=3.14.2" }
