@@ -1,15 +1,25 @@
 {
   "domain": "biblo",
   "name": "Biblo",
-  "categories": ["productivity_information"],
-  "codeowners": ["@nickknissen"],
+  "categories": [
+    "productivity_information"
+  ],
+  "codeowners": [
+    "@nickknissen"
+  ],
   "config_flow": true,
-  "connectivity": ["cloud"],
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/nickknissen/biblo/blob/main/docs/home-assistant.md",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/nickknissen/biblo/issues",
-  "loggers": ["biblo"],
-  "requirements": ["biblo==0.3.0"],
-  "version": "0.3.0"
+  "loggers": [
+    "biblo"
+  ],
+  "requirements": [
+    "biblo==0.4.0"
+  ],
+  "version": "0.4.0"
 }
