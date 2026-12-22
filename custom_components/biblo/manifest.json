@@ -19,7 +19,7 @@
     "biblo"
   ],
   "requirements": [
-    "biblo==0.4.1"
+    "biblo==0.5.0"
   ],
-  "version": "0.4.1"
+  "version": "0.5.0"
 }
