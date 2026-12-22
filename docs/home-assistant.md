@@ -5,7 +5,9 @@ the day the next one is due, your reservations and which ones are ready, and a c
 due dates. It covers digital loans (e-books, audiobooks, podcasts) and physical ones
 (printed books, CDs) together, as the Biblo and Mit Biblo apps show them.
 
-It is unofficial: Det Digitale Folkebibliotek (DDF) does not make or support it.
+It is unofficial: Det Digitale Folkebibliotek (DDF) does not make or support it. Its icon
+is the Biblo app's logo, which belongs to DDF; it is shown only to say which service the
+integration connects to.
 
 ## Installation
 

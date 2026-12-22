@@ -6,6 +6,13 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Added
+
+- The Home Assistant integration has an icon: the Biblo app's logo, in Home Assistant and
+  the Marketplace.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

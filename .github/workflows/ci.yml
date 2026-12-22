@@ -60,8 +60,6 @@ jobs:
       - uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: integration
-          # No icon yet: the apps' logo is DDF's, not this project's to use.
-          ignore: brands
 
   # Read-only, anonymous calls to the real API, parsed strictly. A failure means the API
   # changed: see tests/test_live.py.
