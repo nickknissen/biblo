@@ -1,5 +1,8 @@
 # biblo
 
+[![PyPI](https://img.shields.io/pypi/v/biblo)](https://pypi.org/project/biblo/)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+
 An unofficial Python client and command line for **Biblo**, the Danish public libraries' app
 for e-books, audiobooks and podcasts (by [Det Digitale Folkebibliotek](https://detdigitalefolkebibliotek.dk)).
 
@@ -22,7 +25,9 @@ Barndommens gade               Tove Ditlevsen   lydbog (online)  2026-12-20 (in 
 
 > Not affiliated with Det Digitale Folkebibliotek or the libraries. It talks to the same API
 > as the Android app, with your own library login. Reading and listening still happen in the
-> Biblo app: books are DRM-protected and this project does not download them.
+> Biblo app: books are DRM-protected and this project does not download them. The Biblo
+> name and logo belong to DDF; the Home Assistant integration shows the logo only to say
+> which service it connects to.
 
 ## Install
 
@@ -38,8 +43,12 @@ Python 3.12 or newer.
 
 The Biblo integration shows your loans, the next due date, your reservations and which are
 ready, and a calendar of due dates, for digital and physical items alike. It needs Home
-Assistant 2026.11 or later. In the Marketplace (HACS), add it from the GitHub link
-`https://github.com/nickknissen/biblo` as an **Integration**, restart, then add **Biblo**
+Assistant 2026.11 or later.
+
+[![Open your Home Assistant instance and open the repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nickknissen&repository=biblo&category=integration)
+
+Or, in the Marketplace (HACS), add it from the GitHub link
+`https://github.com/nickknissen/biblo` as an **Integration**. Then restart and add **Biblo**
 under **Settings > Devices & services**. Details, examples and limitations are in
 [docs/home-assistant.md](https://github.com/nickknissen/biblo/blob/main/docs/home-assistant.md).
 
