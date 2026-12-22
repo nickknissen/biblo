@@ -6,9 +6,6 @@ If the API starts refusing requests after an app update, check these first.
 API_BASE_URL = "https://api.detdigitalefolkebibliotek.dk"
 SPEC_URL = f"{API_BASE_URL}/_openapi.json"
 
-API_KEY = "wnFOwN6DkmQazm_jiahemlIVgWuQ-fgtNSfBRNdun6w"
-"""Sent as `x-api-key` on every request."""
-
 APP_VERSION = "1.3.1"
 """Sent as `x-app: Android/<version>`. The API rejects requests without it."""
 
@@ -17,8 +14,10 @@ LOGIN_BASE_URL = "https://login.bib.dk"
 
 CLIENT_ID = "204936c7-d008-4d90-884b-0134a9918c3d"
 """With the client secret, HTTP Basic auth for the API's /v1/auth/login and
-/v1/auth/token-refresh. The secret is not in this library: see `_base.app_client`."""
+/v1/auth/token-refresh. The secret is not in this library, nor is the API key the app
+sends as `x-api-key` on every request: see `_base.app_client`."""
 
+API_KEY_ENV = "BIBLO_API_KEY"
 CLIENT_ID_ENV = "BIBLO_CLIENT_ID"
 CLIENT_SECRET_ENV = "BIBLO_CLIENT_SECRET"
 REDIRECT_URI_ENV = "BIBLO_REDIRECT_URI"

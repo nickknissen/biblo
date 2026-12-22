@@ -53,6 +53,12 @@ class AsyncBiblo:
     then leaves closing it to you. API requests replace its `User-Agent` with
     `biblo-python/<version> (+<project url>)`, preceded by `user_agent` (e.g. "myapp/1.2")
     if given, so the API's owners can tell who is calling.
+
+    The Biblo app's API key (every call) and client secret (logging in, refreshing the
+    session) are not part of this library, at the request of Det Digitale Folkebibliotek.
+    Each comes from `api_key=`/`client_secret=`, else `BIBLO_API_KEY`/`BIBLO_CLIENT_SECRET`,
+    else `config.toml` beside the default session file, unless `read_config_file` is false.
+    Without one, calls that need it raise `MissingKeyError` and send nothing.
     """
 
     def __init__(
@@ -64,12 +70,16 @@ class AsyncBiblo:
         base_url: str = API_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         user_agent: str | None = None,
-        client_id: str | None = None,
+        api_key: str | None = None,
         client_secret: str | None = None,
+        client_id: str | None = None,
         redirect_uri: str | None = None,
+        read_config_file: bool = True,
     ) -> None:
         self._library_id = library_id
-        self._app_client_given = (client_id, client_secret, redirect_uri)
+        self._app_client_given = (client_id, client_secret, redirect_uri, api_key)
+        self._read_config_file = read_config_file
+        self._app: _base.AppClient | None = None
         self._storage = storage
         self._owns_http = http_client is None
         self._http = http_client or httpx.AsyncClient(timeout=timeout)
@@ -150,6 +160,7 @@ class AsyncBiblo:
         """
         app = self._app_client()
         app.required_secret()  # before the pincode is sent anywhere
+        app.required_api_key()
         session = await self._loaded()
         library = library_id or self._default_library(session, account=False)
         if not library:
@@ -164,7 +175,11 @@ class AsyncBiblo:
         await self.login_with_code(code)
 
     def _app_client(self) -> _base.AppClient:
-        return _base.app_client(*self._app_client_given)
+        if self._app is None:
+            self._app = _base.app_client(
+                *self._app_client_given, read_config_file=self._read_config_file
+            )
+        return self._app
 
     def authorize_url(self) -> str:
         """The login.bib.dk page to open in a browser for MitID and other browser logins.
@@ -353,7 +368,13 @@ class AsyncBiblo:
         **kwargs: Any,
     ) -> httpx.Response:
         headers = _base.headers(
-            method, template, session.installation_id, tokens, self._user_agent, app_type
+            method,
+            template,
+            session.installation_id,
+            tokens,
+            self._user_agent,
+            self._app_client().required_api_key(),
+            app_type,
         )
         try:
             return await self._http.request(

@@ -7,6 +7,7 @@ BibloError
 │   ├── InvalidCredentialsError *   wrong card number/CPR or pincode
 │   ├── LoginBlockedError           too many failed logins; wait before trying again
 │   └── LoginFlowError              login.bib.dk answered unexpectedly
+├── MissingKeyError             the Biblo app's API key or client secret not given
 ├── NoLibraryError              no library given (also a ValueError)
 ├── UnknownCatalogueError       catalogue= not a types.Catalogue (also a ValueError)
 ├── UnknownMaterialError        material= not a types.Material (also a ValueError)
@@ -95,16 +96,25 @@ class UnknownMaterialError(BibloError, ValueError):
     """`material=` was not one of `types.Material`; nothing was sent."""
 
 
-class MissingClientSecretError(BibloError):
-    """Logging in or refreshing the session needs the Biblo app's client secret, which this
-    library doesn't ship. Pass `client_secret=` to the client, set `BIBLO_CLIENT_SECRET`, or
-    put `client_secret = "..."` in `config.toml` beside the session file."""
+class MissingKeyError(BibloError):
+    """A key of the Biblo app's that this library doesn't ship, at the request of Det
+    Digitale Folkebibliotek, was not given; nothing was sent.
 
-    def __init__(self, config_path: Path | None = None) -> None:
-        in_file = f', or put client_secret = "..." in {config_path}' if config_path else ""
+    `key` is `"api_key"` (every call needs it) or `"client_secret"` (logging in and
+    refreshing the session do). Pass it to the client (`api_key=`, `client_secret=`), set
+    `BIBLO_API_KEY`/`BIBLO_CLIENT_SECRET`, or put it in `config.toml` beside the session
+    file."""
+
+    def __init__(self, key: str, config_path: Path | None = None) -> None:
+        self.key = key
+        env = f"BIBLO_{key.upper()}"
+        what, name = (
+            ("Every call", "API key") if key == "api_key" else ("Logging in", "client secret")
+        )
+        in_file = f', or put {key} = "..." in {config_path}' if config_path else ""
         super().__init__(
-            "logging in needs the Biblo app's client secret, which biblo doesn't include: "
-            f"pass client_secret=, set BIBLO_CLIENT_SECRET{in_file}"
+            f"{what} needs the Biblo app's {name}, which biblo doesn't include: "
+            f"pass {key}=, set {env}{in_file}"
         )
 
 

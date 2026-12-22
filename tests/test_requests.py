@@ -21,10 +21,10 @@ from biblo import (
     __version__,
 )
 from biblo._base import app_type, catalogue_app_type
-from biblo._constants import API_KEY, APP_VERSION
+from biblo._constants import APP_VERSION
 from biblo.exceptions import AppTypeNotAcceptedError
 from biblo.types import Catalogue
-from tests.fake import LIBRARY, PAGE, FakeBiblo
+from tests.fake import API_KEY, LIBRARY, PAGE, FakeBiblo
 
 
 async def test_every_request_carries_the_app_headers(biblo: AsyncBiblo, fake: FakeBiblo) -> None:

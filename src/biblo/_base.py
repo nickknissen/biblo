@@ -22,7 +22,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from ._app_types import ACCEPTED_APP_TYPES, DEFAULT_APP_TYPE
 from ._constants import (
-    API_KEY,
+    API_KEY_ENV,
     APP_VERSION,
     CLIENT_ID,
     CLIENT_ID_ENV,
@@ -41,7 +41,7 @@ from .exceptions import (
     LoginBlockedError,
     LoginError,
     LoginFlowError,
-    MissingClientSecretError,
+    MissingKeyError,
     ResponseValidationError,
     UnknownCatalogueError,
     UnknownMaterialError,
@@ -136,43 +136,66 @@ def _config_dir() -> Path:
 
 @dataclass(frozen=True)
 class AppClient:
-    """The OAuth client to log in as: the Biblo app's, unless another is set."""
+    """The app the library calls as: its API key, and the OAuth client to log in as (the
+    Biblo app's, unless another is set)."""
 
     client_id: str
     redirect_uri: str
     secret: str | None = field(repr=False)
+    api_key: str | None = field(default=None, repr=False)
+    config_path: Path | None = field(default=None, repr=False)
+    """The `config.toml` the keys could have come from, named in `MissingKeyError`."""
 
     def required_secret(self) -> str:
         if self.secret:
             return self.secret
-        raise MissingClientSecretError(default_config_path())
+        raise MissingKeyError("client_secret", self.config_path)
+
+    def required_api_key(self) -> str:
+        if self.api_key:
+            return self.api_key
+        raise MissingKeyError("api_key", self.config_path)
 
 
 def app_client(
     client_id: str | None = None,
     client_secret: str | None = None,
     redirect_uri: str | None = None,
+    api_key: str | None = None,
+    *,
+    read_config_file: bool = True,
 ) -> AppClient:
-    """The OAuth client, each value from the first that has it: the argument, its `BIBLO_*`
-    environment variable, `config.toml`, and for all but the secret the Biblo app's own.
+    """Each value from the first that has it: the argument, its `BIBLO_*` environment
+    variable, `config.toml` (unless `read_config_file` is false), and for the client id and
+    redirect URI the Biblo app's own.
 
-    The library doesn't ship the secret, at the request of Det Digitale Folkebibliotek.
-    Reading `config.toml` is the one piece of I/O in this module.
+    The library ships neither the API key nor the client secret, at the request of Det
+    Digitale Folkebibliotek. Reading `config.toml`, only when a value is still missing, is
+    the one piece of I/O in this module.
     """
-    saved = _saved_settings()
+    path = default_config_path() if read_config_file else None
+    saved: dict[str, str] | None = None
 
     def setting(given: str | None, env: str, key: str) -> str | None:
-        return given or os.environ.get(env) or saved.get(key)
+        nonlocal saved
+        if found := given or os.environ.get(env):
+            return found
+        if path is None:
+            return None
+        if saved is None:
+            saved = _saved_settings(path)
+        return saved.get(key)
 
     return AppClient(
         client_id=setting(client_id, CLIENT_ID_ENV, "client_id") or CLIENT_ID,
         redirect_uri=setting(redirect_uri, REDIRECT_URI_ENV, "redirect_uri") or REDIRECT_URI,
         secret=setting(client_secret, CLIENT_SECRET_ENV, "client_secret"),
+        api_key=setting(api_key, API_KEY_ENV, "api_key"),
+        config_path=path,
     )
 
 
-def _saved_settings() -> dict[str, str]:
-    path = default_config_path()
+def _saved_settings(path: Path) -> dict[str, str]:
     try:
         with path.open("rb") as file:
             found = tomllib.load(file)
@@ -329,6 +352,7 @@ def headers(
     installation_id: str,
     tokens: Tokens | None,
     user_agent: str,
+    api_key: str,
     chosen_app_type: str | None = None,
 ) -> dict[str, str]:
     """`chosen_app_type` is one `app_type()` already returned; without it, the default."""
@@ -337,7 +361,7 @@ def headers(
         "x-app": f"Android/{APP_VERSION}",
         "x-app-type": chosen_app_type or app_type(method, template),
         "x-installation-id": installation_id,
-        "x-api-key": API_KEY,
+        "x-api-key": api_key,
     }
     if tokens is not None:
         result["Authorization"] = f"Bearer {tokens.access_token}"

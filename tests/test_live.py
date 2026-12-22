@@ -12,7 +12,7 @@ from typing import cast, get_args
 import pytest
 
 from biblo import AsyncBiblo
-from biblo._base import MATERIAL_FACETS
+from biblo._base import MATERIAL_FACETS, app_client
 from biblo.types import Material
 
 pytestmark = pytest.mark.live
@@ -22,6 +22,8 @@ VEJLE = "763000"
 
 @pytest.fixture
 async def live() -> AsyncBiblo:
+    if app_client().api_key is None:
+        pytest.skip("needs the Biblo app's API key in BIBLO_API_KEY or config.toml")
     return AsyncBiblo(VEJLE)
 
 

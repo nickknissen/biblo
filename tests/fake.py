@@ -22,10 +22,12 @@ from urllib.parse import parse_qs
 import httpx
 
 from biblo._base import _accepted_app_types
-from biblo._constants import API_KEY, CLIENT_ID
+from biblo._constants import CLIENT_ID
 
+API_KEY = "test-api-key"
 CLIENT_SECRET = "test-client-secret"
-"""Made up: the real one is not in the repo. `conftest.py` puts it in the environment."""
+"""Made up, like `API_KEY`: the real ones are not in the repo. `conftest.py` puts both in
+the environment."""
 
 FIXTURES = Path(__file__).parent / "fixtures"
 API = "api.detdigitalefolkebibliotek.dk"
@@ -226,12 +228,14 @@ class FakeBiblo:
         method = request.method
 
         if path == "/v1/auth/login":
-            self._check_client_auth(request)
+            if refused := self._check_client_auth(request):
+                return refused
             form = parse_qs(request.content.decode())
             assert form == {"code": ["the-code"], "redirect_uri": ["biblo://"]}, form
             return self._new_tokens()
         if path == "/v1/auth/token-refresh":
-            self._check_client_auth(request)
+            if refused := self._check_client_auth(request):
+                return refused
             form = parse_qs(request.content.decode())
             if not self.refresh_works or form["refresh_token"] != [f"refresh-{self.token_number}"]:
                 return _error(401, 4103, "UNAUTHORIZED", "Invalid refresh token")
@@ -394,9 +398,12 @@ class FakeBiblo:
             physical["expiryDate"] = (reserved + timedelta(days=days)).isoformat()
         return httpx.Response(200, json={"data": reservation})
 
-    def _check_client_auth(self, request: httpx.Request) -> None:
+    def _check_client_auth(self, request: httpx.Request) -> httpx.Response | None:
+        """A 401 for a wrong client secret. Made up: the real API's answer isn't recorded."""
         expected = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
-        assert request.headers["authorization"] == f"Basic {expected}"
+        if request.headers.get("authorization") != f"Basic {expected}":
+            return _error(401, 4101, "UNAUTHORIZED", "Invalid client credentials")
+        return None
 
     def _check_bearer(self, request: httpx.Request) -> httpx.Response | None:
         header = request.headers.get("authorization", "")

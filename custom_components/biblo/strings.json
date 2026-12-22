@@ -2,29 +2,59 @@
   "config": {
     "step": {
       "user": {
+        "description": "Biblo talks to the library with the Biblo app's API key and client secret. At the request of Det Digitale Folkebibliotek, they are not included: see the integration's documentation.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "The Biblo app's API key."
+        }
+      },
+      "account": {
         "description": "Log in to your library account as in the Biblo app: with your card number or CPR number and pincode.",
         "data": {
           "library": "Library",
           "user_id": "Card number or CPR number",
-          "pin": "Pincode"
+          "pin": "Pincode",
+          "client_secret": "Client secret"
         },
         "data_description": {
           "library": "The library you borrow from, usually your municipality's.",
           "user_id": "Your library card number or your CPR number.",
-          "pin": "The pincode for your library card, the one you use in the Biblo app."
+          "pin": "The pincode for your library card, the one you use in the Biblo app.",
+          "client_secret": "The Biblo app's client secret."
         }
       },
       "reauth_confirm": {
-        "description": "{library} no longer accepts the pincode for {name}. Enter the pincode you use in the Biblo app now.",
+        "description": "{library} no longer accepts the login for {name}. Enter the pincode you use in the Biblo app now. Fill in the API key and client secret only if they have changed.",
         "data": {
-          "pin": "Pincode"
+          "pin": "Pincode",
+          "api_key": "API key",
+          "client_secret": "Client secret"
         },
         "data_description": {
-          "pin": "The pincode for your library card, the one you use in the Biblo app."
+          "pin": "The pincode for your library card, the one you use in the Biblo app.",
+          "api_key": "Leave empty to keep the current one.",
+          "client_secret": "Leave empty to keep the current one."
+        }
+      },
+      "reauth_keys": {
+        "description": "This version of Biblo no longer includes the Biblo app's API key and client secret, at the request of Det Digitale Folkebibliotek. Enter them, and the pincode for {name} at {library}, to keep the account updated. See the integration's documentation.",
+        "data": {
+          "pin": "Pincode",
+          "api_key": "API key",
+          "client_secret": "Client secret"
+        },
+        "data_description": {
+          "pin": "The pincode for your library card, the one you use in the Biblo app.",
+          "api_key": "The Biblo app's API key.",
+          "client_secret": "The Biblo app's client secret."
         }
       }
     },
     "error": {
+      "invalid_api_key": "The API refused the API key.",
+      "invalid_keys": "The API refused the API key or the client secret.",
       "invalid_auth": "Wrong card number, CPR number or pincode.",
       "login_blocked": "Too many failed logins. The library blocks logging in for a while; try again later.",
       "cannot_connect": "Could not reach the library. Try again later.",
@@ -33,7 +63,7 @@
     "abort": {
       "already_configured": "This library account is already added.",
       "cannot_connect": "Could not fetch the list of libraries. Try again later.",
-      "reauth_successful": "The pincode is updated."
+      "reauth_successful": "The login is updated."
     }
   },
   "entity": {
@@ -83,6 +113,9 @@
   "exceptions": {
     "auth_failed": {
       "message": "The library refused the login: {error}"
+    },
+    "keys_missing": {
+      "message": "The Biblo app's API key and client secret are needed: reconfigure the account."
     },
     "update_failed": {
       "message": "Could not fetch the loans and reservations: {error}"

@@ -21,7 +21,7 @@ from biblo import (
     LoginError,
     LoginFlowError,
     LoginRequiredError,
-    MissingClientSecretError,
+    MissingKeyError,
     NotFoundError,
     NotLoggedInError,
     PermissionDeniedError,
@@ -30,7 +30,7 @@ from biblo import (
 )
 from biblo._base import app_client
 from tests.conftest import saved_session
-from tests.fake import CLIENT_SECRET, LIBRARY, PIN, USER, FakeBiblo, _error
+from tests.fake import API_KEY, CLIENT_SECRET, LIBRARY, PIN, USER, FakeBiblo, _error
 
 
 async def test_login_with_card_number_and_pincode(
@@ -424,10 +424,83 @@ async def test_login_without_the_client_secret_says_how_to_give_it(
 ) -> None:
     monkeypatch.delenv("BIBLO_CLIENT_SECRET")
 
-    with pytest.raises(MissingClientSecretError, match="BIBLO_CLIENT_SECRET"):
+    with pytest.raises(MissingKeyError, match="BIBLO_CLIENT_SECRET") as caught:
         await biblo.login(USER, PIN)
 
+    assert caught.value.key == "client_secret"
     assert fake.requests == []  # the pincode went nowhere
+
+
+async def test_login_without_the_api_key_sends_nothing(
+    biblo: AsyncBiblo, fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("BIBLO_API_KEY")
+
+    with pytest.raises(MissingKeyError, match="BIBLO_API_KEY"):
+        await biblo.login(USER, PIN)
+
+    assert fake.requests == []
+
+
+async def test_an_anonymous_call_without_the_api_key_says_how_to_give_it(
+    biblo: AsyncBiblo, fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("BIBLO_API_KEY")
+
+    with pytest.raises(MissingKeyError, match="BIBLO_API_KEY") as caught:
+        await biblo.libraries.list()
+
+    assert caught.value.key == "api_key"
+    assert fake.requests == []
+
+
+async def test_the_api_key_can_be_passed_to_the_client(
+    fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("BIBLO_API_KEY")
+    http = httpx.AsyncClient(transport=httpx.MockTransport(fake.handle))
+
+    async with AsyncBiblo(LIBRARY, http_client=http, api_key=API_KEY) as client:
+        assert await client.libraries.list()
+
+    await http.aclose()
+
+
+async def test_the_api_key_can_be_kept_in_the_config_file(
+    biblo: AsyncBiblo, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("BIBLO_API_KEY")
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "config.toml").write_text(f'api_key = "{API_KEY}"\n')
+
+    assert await biblo.libraries.list()
+
+
+async def test_the_config_file_is_not_read_when_told_not_to(
+    fake: FakeBiblo, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("BIBLO_API_KEY")
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "config.toml").write_text(f'api_key = "{API_KEY}"\n')
+    http = httpx.AsyncClient(transport=httpx.MockTransport(fake.handle))
+
+    async with AsyncBiblo(LIBRARY, http_client=http, read_config_file=False) as client:
+        with pytest.raises(MissingKeyError) as caught:
+            await client.libraries.list()
+
+    await http.aclose()
+    assert "config.toml" not in str(caught.value)
+
+
+def test_the_config_file_is_not_read_when_every_value_is_given(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
+    (tmp_path / "config.toml").write_text("not toml")
+
+    app = app_client("id", "secret", "biblo://", "key")
+
+    assert app.api_key == "key"
 
 
 async def test_the_client_secret_can_be_passed_to_the_client(
@@ -460,7 +533,7 @@ def test_the_missing_secret_error_names_the_config_file(
     monkeypatch.delenv("BIBLO_CLIENT_SECRET")
     monkeypatch.setenv("BIBLO_CONFIG_DIR", str(tmp_path))
 
-    with pytest.raises(MissingClientSecretError) as caught:
+    with pytest.raises(MissingKeyError) as caught:
         app_client().required_secret()
 
     assert str(tmp_path / "config.toml") in str(caught.value)
@@ -494,8 +567,11 @@ def test_a_config_file_that_is_not_toml_is_a_biblo_error(
     assert "unfinished" not in str(caught.value)
 
 
-def test_the_client_secret_is_not_in_the_oauth_clients_repr() -> None:
-    assert "s3cret" not in repr(app_client(client_secret="s3cret"))
+def test_the_keys_are_not_in_the_app_clients_repr() -> None:
+    shown = repr(app_client(client_secret="s3cret", api_key="k3y"))
+
+    assert "s3cret" not in shown
+    assert "k3y" not in shown
 
 
 async def test_another_oauth_client_is_used_for_the_whole_login() -> None:

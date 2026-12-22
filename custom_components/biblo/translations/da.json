@@ -2,29 +2,59 @@
   "config": {
     "step": {
       "user": {
+        "description": "Biblo taler med biblioteket med Biblo-appens API-nøgle og klienthemmelighed. Efter ønske fra Det Digitale Folkebibliotek følger de ikke med: se integrationens dokumentation.",
+        "data": {
+          "api_key": "API-nøgle"
+        },
+        "data_description": {
+          "api_key": "Biblo-appens API-nøgle."
+        }
+      },
+      "account": {
         "description": "Log ind på din bibliotekskonto som i Biblo-appen: med dit lånernummer eller CPR-nummer og din pinkode.",
         "data": {
           "library": "Bibliotek",
           "user_id": "Lånernummer eller CPR-nummer",
-          "pin": "Pinkode"
+          "pin": "Pinkode",
+          "client_secret": "Klienthemmelighed"
         },
         "data_description": {
           "library": "Biblioteket du låner fra, som regel din kommunes.",
           "user_id": "Dit lånernummer eller dit CPR-nummer.",
-          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen."
+          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen.",
+          "client_secret": "Biblo-appens klienthemmelighed (client secret)."
         }
       },
       "reauth_confirm": {
-        "description": "{library} godtager ikke længere pinkoden for {name}. Indtast den pinkode, du bruger i Biblo-appen nu.",
+        "description": "{library} godtager ikke længere login for {name}. Indtast den pinkode, du bruger i Biblo-appen nu. Udfyld kun API-nøglen og klienthemmeligheden, hvis de er ændret.",
         "data": {
-          "pin": "Pinkode"
+          "pin": "Pinkode",
+          "api_key": "API-nøgle",
+          "client_secret": "Klienthemmelighed"
         },
         "data_description": {
-          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen."
+          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen.",
+          "api_key": "Lad feltet stå tomt for at beholde den nuværende.",
+          "client_secret": "Lad feltet stå tomt for at beholde den nuværende."
+        }
+      },
+      "reauth_keys": {
+        "description": "Denne version af Biblo indeholder ikke længere Biblo-appens API-nøgle og klienthemmelighed, efter ønske fra Det Digitale Folkebibliotek. Indtast dem og pinkoden for {name} hos {library} for at holde kontoen opdateret. Se integrationens dokumentation.",
+        "data": {
+          "pin": "Pinkode",
+          "api_key": "API-nøgle",
+          "client_secret": "Klienthemmelighed"
+        },
+        "data_description": {
+          "pin": "Pinkoden til dit lånerkort, den du bruger i Biblo-appen.",
+          "api_key": "Biblo-appens API-nøgle.",
+          "client_secret": "Biblo-appens klienthemmelighed (client secret)."
         }
       }
     },
     "error": {
+      "invalid_api_key": "API'et afviste API-nøglen.",
+      "invalid_keys": "API'et afviste API-nøglen eller klienthemmeligheden.",
       "invalid_auth": "Forkert lånernummer, CPR-nummer eller pinkode.",
       "login_blocked": "For mange mislykkede logins. Biblioteket spærrer for login et stykke tid; prøv igen senere.",
       "cannot_connect": "Kunne ikke få forbindelse til biblioteket. Prøv igen senere.",
@@ -33,7 +63,7 @@
     "abort": {
       "already_configured": "Denne bibliotekskonto er allerede tilføjet.",
       "cannot_connect": "Kunne ikke hente listen over biblioteker. Prøv igen senere.",
-      "reauth_successful": "Pinkoden er opdateret."
+      "reauth_successful": "Login er opdateret."
     }
   },
   "entity": {
@@ -83,6 +113,9 @@
   "exceptions": {
     "auth_failed": {
       "message": "Biblioteket afviste login: {error}"
+    },
+    "keys_missing": {
+      "message": "Biblo-appens API-nøgle og klienthemmelighed mangler: konfigurer kontoen igen."
     },
     "update_failed": {
       "message": "Kunne ikke hente lån og reserveringer: {error}"
