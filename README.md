@@ -125,6 +125,8 @@ snake_case fields (`loan.due_date`, a timezone-aware `datetime`). Fields and enu
 spec doesn't know yet are kept rather than rejected, and if the API sends something its spec
 doesn't allow (it sometimes sends `null` for a promised string), that one value is passed
 through as sent and logged at DEBUG on the `biblo` logger instead of failing the whole call.
+`with biblo.record_drift() as drift:` collects those values as `Drift(model, field, error,
+value)`, for an app that wants to report them; `error` never holds the value.
 
 **Helpers.** `biblo.helpers` has small functions for what most integrations work out from
 the models: `days_until_due(loan)` and `is_overdue(loan)` (by the due date in Danish time),

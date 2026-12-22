@@ -19,9 +19,9 @@ from biblo import (
     PickupBranchRequiredError,
     ResponseValidationError,
     models,
+    record_drift,
 )
 from biblo.models import _lenient
-from biblo.models._lenient import record_drift
 from tests.fake import (
     DIGITAL_LOAN_ID,
     DIGITAL_LOAN_IDS,
@@ -370,7 +370,9 @@ def test_unexpected_values_are_kept_and_logged_when_lenient(
         _lenient._strict.reset(token)
     assert work.title is None  # kept as sent
     assert work.variations  # the rest still parsed
-    assert drift == [("Work", "title", drift[0][2])]
+    [found] = drift
+    assert (found.model, found.field, found.value) == ("Work", "title", "None")
+    assert found.error.startswith("string_type: ")
     assert "Work.title" in caplog.text
 
 

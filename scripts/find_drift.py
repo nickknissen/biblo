@@ -33,11 +33,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from biblo import AsyncBiblo, AsyncFileTokenStorage, BibloError
+from biblo import AsyncBiblo, AsyncFileTokenStorage, BibloError, Drift, record_drift
 from biblo import models as m
 from biblo._app_types import DEFAULT_APP_TYPE
 from biblo._base import CATALOGUE_APP_TYPES, _accepted_app_types
-from biblo.models._lenient import record_drift
 from biblo.types import Catalogue
 
 LIBRARIES = ["763000", "710100", "775100"]  # Vejle, København, Aarhus
@@ -220,8 +219,8 @@ def app_types_arg(value: str) -> tuple[str, ...]:
     return chosen
 
 
-def report(crawler: Crawler, drift: Iterable[tuple[str, str, str]]) -> None:
-    counts = Counter(drift)
+def report(crawler: Crawler, drift: Iterable[Drift]) -> None:
+    counts = Counter((d.model, d.field, f"{d.error} (got {d.value})") for d in drift)
     print(
         f"{crawler.calls} calls, {len(crawler.failures)} failed, "
         f"{sum(counts.values())} mismatched values\n"

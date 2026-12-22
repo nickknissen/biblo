@@ -105,6 +105,14 @@ until then, so a wrong pincode doesn't get your card blocked.
   pincodes. Wait, then try again.
 - **Could not reach the library**: the API or login.bib.dk is down or slow. The integration
   tries again on its own.
+- **"Biblo no longer understands the library's answers"** (a repair in **Settings >
+  System > Repairs**): updates have failed for a day because the API's answers changed.
+  Update the integration in the Marketplace; on the latest version already, report it with
+  the diagnostics. It goes away when an update succeeds.
+- **"Help Biblo read the library's answers"**: the API sent a field in a form the
+  integration didn't expect. Updates go on, but what it shows from that field may be
+  wrong. The diagnostics name the field and the error, never the value, so a report helps
+  fix it. You can also ignore it; it goes away when the integration is updated.
 - For a bug report, download the entry's diagnostics: they leave out your card number,
   pincode, name and what you borrow, and keep the dates and types that show what went wrong.
   Report at <https://github.com/nickknissen/biblo/issues>.
@@ -112,4 +120,5 @@ until then, so a wrong pincode doesn't get your card blocked.
 ## Removal
 
 Delete the entry in **Settings > Devices & services > Biblo**. That also deletes its stored
-session. Then remove the integration in the Marketplace (HACS) if you no longer need it.
+session, what it noted about unexpected answers and its repairs. Then remove the
+integration in the Marketplace (HACS) if you no longer need it.

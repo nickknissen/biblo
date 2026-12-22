@@ -19,5 +19,10 @@ CONF_USER_ID = "user_id"
 UPDATE_INTERVAL = timedelta(minutes=30)
 # Patience with login.bib.dk and the API, as the library's own client has.
 REQUEST_TIMEOUT_SECONDS = 30.0
+# Where users report what the integration can't read, with its diagnostics attached.
+ISSUES_URL = "https://github.com/nickknissen/biblo/issues"
+# How long the API's answers must stay unreadable before the user is asked to update or
+# report: a server having a bad hour passes by itself.
+UNEXPECTED_ANSWERS_BEFORE_ISSUE = timedelta(days=1)
 # Sent before the library's own User-Agent, so the API's owners can tell who is calling.
 USER_AGENT = "HomeAssistant"

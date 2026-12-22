@@ -39,6 +39,7 @@ from .exceptions import (
     UnknownCatalogueError,
     UnknownMaterialError,
 )
+from .models._lenient import Drift, record_drift
 from .types import Catalogue, Material
 
 __all__ = [
@@ -54,6 +55,7 @@ __all__ = [
     "BibloError",
     "Catalogue",
     "ConflictError",
+    "Drift",
     "ExternalLoanError",
     "FileTokenStorage",
     "InvalidCredentialsError",
@@ -81,5 +83,6 @@ __all__ = [
     "default_session_path",
     "helpers",
     "models",
+    "record_drift",
     "types",
 ]

@@ -87,5 +87,15 @@
     "update_failed": {
       "message": "Kunne ikke hente lån og reserveringer: {error}"
     }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "Biblo forstår ikke længere bibliotekets svar",
+      "description": "Kontoen {account} er ikke blevet opdateret i et døgn, fordi Biblos API svarer på en måde, integrationen ikke forstår:\n\n{error}\n\nAPI'et er sandsynligvis ændret. Opdater Biblo i Markedspladsen. Har du allerede den nyeste version, så rapportér problemet og vedhæft integrationens diagnosticering. Beskeden forsvinder af sig selv, når en opdatering lykkes."
+    },
+    "unexpected_values": {
+      "title": "Hjælp Biblo med at læse bibliotekets svar",
+      "description": "Biblos API sendte noget for kontoen {account} i en form, integrationen ikke forventede ({fields}). Integrationen virker stadig, men det, den viser fra de felter, kan være forkert.\n\nDu kan hjælpe: download integrationens diagnosticering og vedhæft den til et issue. Den nævner felterne og hvad der var uventet, aldrig værdierne. Diagnosticeringen udelader dit lånernummer eller CPR-nummer, din pinkode, dit navn og titler og forfattere på det, du låner og reserverer, men viser afleveringsdatoer og materialetyper.\n\nDu kan ignorere beskeden. Den forsvinder også, når Biblo bliver opdateret."
+    }
   }
 }

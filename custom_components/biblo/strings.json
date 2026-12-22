@@ -87,5 +87,15 @@
     "update_failed": {
       "message": "Could not fetch the loans and reservations: {error}"
     }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "Biblo no longer understands the library's answers",
+      "description": "The account {account} has not been updated for a day, because the Biblo API answers in a way the integration does not understand:\n\n{error}\n\nThe API has probably changed. Update Biblo in the Marketplace. If you already have the latest version, report the problem and attach the integration's diagnostics. This goes away by itself when an update succeeds."
+    },
+    "unexpected_values": {
+      "title": "Help Biblo read the library's answers",
+      "description": "The Biblo API sent something for the account {account} in a form the integration did not expect ({fields}). The integration keeps working, but what it shows from those fields may be wrong.\n\nYou can help: download the integration's diagnostics and attach them to an issue. They name the fields and what was unexpected, never the values. The diagnostics as a whole leave out your card number or CPR, pincode, name and the titles and authors of what you borrow and reserve, but do show due dates and material types.\n\nYou can ignore this. It also goes away when Biblo is updated."
+    }
   }
 }
