@@ -10,6 +10,7 @@ Dates are Danish: a loan is due on its due date in Copenhagen time, wherever the
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from typing import NamedTuple
 from urllib.parse import quote
@@ -25,6 +26,7 @@ __all__ = [
     "external_lender",
     "is_overdue",
     "is_ready_for_pickup",
+    "person_name",
     "work_url",
 ]
 
@@ -105,6 +107,19 @@ def external_lender(record: Record) -> ExternalLender | None:
         return None
     source = next(iter(record.source or []), None) or external.origin
     return ExternalLender(source, external.url)
+
+
+_LIFE_DATES = re.compile(r"\s+\((?:(?:f|d)\.\s*)?\d{4}(?:-\d{2}-\d{2})?(?:\s*-\s*(?:\d{4})?)?\)$")
+
+
+def person_name(name: str) -> str:
+    """`name` without the life dates library records add to it: "Mark Manson (f. 1984)",
+    "Daniel Kahneman (1934-)" and "Name (1900-1980)" become the bare name.
+
+    Works' `creators` and records' contributors carry them. Other brackets are kept, and
+    the same person can appear in one list both with and without dates.
+    """
+    return _LIFE_DATES.sub("", name)
 
 
 def work_url(work_id: str) -> str:

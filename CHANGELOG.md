@@ -6,6 +6,16 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `biblo.helpers.person_name(name)`: a creator's name without the life dates library
+  records add to it, e.g. "Mark Manson (f. 1984)" becomes "Mark Manson".
+
+### Changed
+
+- The CLI's tables and `biblo work` show creators without life dates, each once. `--json`
+  output is unchanged.
+
 ## [0.5.0] - 2026-12-22
 
 ### Changed

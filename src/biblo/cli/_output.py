@@ -12,7 +12,7 @@ from pydantic_core import to_jsonable_python
 from rich.console import Console
 from rich.table import Table
 
-from ..helpers import _danish_date, days_until_due
+from ..helpers import _danish_date, days_until_due, person_name
 from ..models import Loan
 
 console = Console(highlight=False)
@@ -43,6 +43,11 @@ def warn(message: str) -> None:
 
 def join(values: Iterable[str | None], sep: str = ", ") -> str:
     return sep.join(v for v in values if v)
+
+
+def people(names: Iterable[str | None]) -> str:
+    """The names joined, without life dates, each once."""
+    return join(dict.fromkeys(person_name(n) for n in names if n))
 
 
 def day(value: date | datetime | None) -> str:
