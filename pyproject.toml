@@ -1,6 +1,6 @@
 [project]
 name = "biblo"
-version = "0.4.0"
+version = "0.4.1"
 description = "Unofficial async client and CLI for Biblo, the Danish public libraries' app."
 readme = "README.md"
 authors = [
