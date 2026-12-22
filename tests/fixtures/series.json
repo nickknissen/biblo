@@ -1,0 +1,153 @@
+{
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "id": "work-of:800010-katalog:99122014196505763",
+        "title": "Harry Potter og de vises sten",
+        "creators": [
+          "Joanne K. Rowling"
+        ],
+        "coverUrl": "https://fbiinfo-present.dbc.dk/images/Y9XEMItsSVa75wOa1aMVSw/960px!AWTojaUmh4s_bF3idrJ7F6yCpDDg09vpcQNs1W99FIqWFw",
+        "workYear": "1997",
+        "publisher": "Pottermore Publishing",
+        "materialTypes": [
+          {
+            "display": "e-bog",
+            "displayWithPronoun": "Denne e-bog",
+            "category": "EBOOKS"
+          },
+          {
+            "display": "lydbog (online)",
+            "displayWithPronoun": "Denne lydbog (online)",
+            "category": "AUDIO_BOOKS_ONLINE"
+          }
+        ],
+        "series": [
+          {
+            "title": "Harry Potter",
+            "numberInSeries": "Del 1"
+          }
+        ],
+        "hasRecordWithBlueTitle": false
+      },
+      {
+        "id": "work-of:870970-basis:25197887",
+        "title": "Harry Potter og Hemmelighedernes Kammer",
+        "creators": [
+          "Joanne K. Rowling"
+        ],
+        "coverUrl": "https://fbiinfo-present.dbc.dk/images/20ZUFFhNSfaeQXBVeex1qg/960px!AWQmls3QMnGYVjbWdjHhIfhC02hFKai90yJ0iL4733B2tg",
+        "workYear": "1998",
+        "publisher": "Pottermore Publishing",
+        "materialTypes": [
+          {
+            "display": "e-bog",
+            "displayWithPronoun": "Denne e-bog",
+            "category": "EBOOKS"
+          },
+          {
+            "display": "lydbog (online)",
+            "displayWithPronoun": "Denne lydbog (online)",
+            "category": "AUDIO_BOOKS_ONLINE"
+          }
+        ],
+        "series": [
+          {
+            "title": "Harry Potter",
+            "numberInSeries": "Del 2"
+          }
+        ],
+        "hasRecordWithBlueTitle": false
+      },
+      {
+        "id": "work-of:870970-basis:25197879",
+        "title": "Harry Potter og fangen fra Azkaban",
+        "creators": [
+          "Joanne K. Rowling"
+        ],
+        "coverUrl": "https://fbiinfo-present.dbc.dk/images/0U-m1SPZTWu7q1qQaF2xUA/960px!AWRd97WL_wWlL5qCOhMUagWXV0XFIeizlshbEhCaeqrarA",
+        "workYear": "1999",
+        "publisher": "Pottermore Publishing",
+        "materialTypes": [
+          {
+            "display": "e-bog",
+            "displayWithPronoun": "Denne e-bog",
+            "category": "EBOOKS"
+          },
+          {
+            "display": "lydbog (online)",
+            "displayWithPronoun": "Denne lydbog (online)",
+            "category": "AUDIO_BOOKS_ONLINE"
+          }
+        ],
+        "series": [
+          {
+            "title": "Harry Potter",
+            "numberInSeries": "Del 3"
+          }
+        ],
+        "hasRecordWithBlueTitle": false
+      },
+      {
+        "id": "work-of:870970-basis:25197909",
+        "title": "Harry Potter og flammernes pokal",
+        "creators": [
+          "Joanne K. Rowling"
+        ],
+        "coverUrl": "https://fbiinfo-present.dbc.dk/images/HnHOvQCES-us_hL4U6wATQ/960px!AWSPBIVgzkBive6RiDl9kKVgqrcpDZut_aC2H5b0FQSpuQ",
+        "workYear": "2000",
+        "publisher": "Pottermore Publishing",
+        "materialTypes": [
+          {
+            "display": "e-bog",
+            "displayWithPronoun": "Denne e-bog",
+            "category": "EBOOKS"
+          },
+          {
+            "display": "lydbog (online)",
+            "displayWithPronoun": "Denne lydbog (online)",
+            "category": "AUDIO_BOOKS_ONLINE"
+          }
+        ],
+        "series": [
+          {
+            "title": "Harry Potter",
+            "numberInSeries": "Del 4"
+          }
+        ],
+        "hasRecordWithBlueTitle": false
+      },
+      {
+        "id": "work-of:870970-basis:25245784",
+        "title": "Harry Potter og Fønixordenen",
+        "creators": [
+          "Joanne K. Rowling"
+        ],
+        "coverUrl": "https://fbiinfo-present.dbc.dk/images/QcwO3-2gR9WtYPVbfaRhgw/960px!AWTMPXFJErC-MbzB7iTqrrN7lWwrXzVgyx4_YNltOhe9WA",
+        "workYear": "2003",
+        "publisher": "Pottermore Publishing",
+        "materialTypes": [
+          {
+            "display": "e-bog",
+            "displayWithPronoun": "Denne e-bog",
+            "category": "EBOOKS"
+          },
+          {
+            "display": "lydbog (online)",
+            "displayWithPronoun": "Denne lydbog (online)",
+            "category": "AUDIO_BOOKS_ONLINE"
+          }
+        ],
+        "series": [
+          {
+            "title": "Harry Potter",
+            "numberInSeries": "Del 5"
+          }
+        ],
+        "hasRecordWithBlueTitle": false
+      }
+    ],
+    "isExternal": false
+  }
+}

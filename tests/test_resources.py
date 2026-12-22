@@ -18,11 +18,13 @@ from biblo import (
     PermissionDeniedError,
     PickupBranchRequiredError,
     ResponseValidationError,
+    UnsupportedLinkError,
     models,
     record_drift,
 )
 from biblo.models import _lenient
 from tests.fake import (
+    BY,
     DIGITAL_LOAN_ID,
     DIGITAL_LOAN_IDS,
     EXTERNAL_RECORD,
@@ -33,6 +35,7 @@ from tests.fake import (
     PHYSICAL_RECORD,
     RESERVATION,
     RESERVATION_IDS,
+    SERIES,
     FakeBiblo,
     fixture,
 )
@@ -70,6 +73,61 @@ async def test_iter_search_stops_at_max_results(biblo: AsyncBiblo, fake: FakeBib
     assert len(works) == 7
     limits = [r.url.params.get("limit") for r in fake.api_requests("/search/works")]
     assert limits == ["5", "2"]
+
+
+async def test_related_follows_each_of_a_works_links(biblo: AsyncBiblo, fake: FakeBiblo) -> None:
+    work = await biblo.catalog.work("work-of:870970-basis:22252852")
+    links = {link.type: link for link in work.related or []}
+    assert links.keys() == {"AUTHOR", "NARRATOR", "SERIES", "RECOMMENDATION"}
+    for link in links.values():
+        works = await biblo.catalog.related(link)
+        assert works
+        assert all(isinstance(w, models.WorkLight) for w in works)
+
+    queries = [dict(r.url.params) for r in fake.api_requests("/search/query")]
+    # The narrator's name is sent as the link gives it, life dates and all.
+    assert queries == [{"author": BY["author"]}, {"narrator": BY["narrator"]}]
+    assert fake.api_requests(f"/series/{SERIES}")
+    assert fake.api_requests("/recommendations")
+
+
+async def test_by_author_and_narrator_ask_the_chosen_catalogue(
+    biblo: AsyncBiblo, fake: FakeBiblo
+) -> None:
+    works = await biblo.catalog.by_author(BY["author"])
+    assert works[0].title
+    assert await biblo.catalog.by_narrator("Someone else") == []
+    await biblo.catalog.by_author(BY["author"], catalogue="all")
+    await biblo.catalog.series(SERIES, catalogue="children")
+    app_types = [r.headers["x-app-type"] for r in fake.api_requests("/search/query")]
+    assert app_types == ["biblo", "biblo", "mybiblo"]
+    assert fake.api_requests("/series/")[-1].headers["x-app-type"] == "biblogo"
+
+
+async def test_related_uses_the_library_the_link_names(biblo: AsyncBiblo, fake: FakeBiblo) -> None:
+    link = models.Link(type="AUTHOR", url="/v1/agencies/746100/search/query?author=X%20Y")
+    with pytest.raises(NotFoundError):  # the fake knows only one library
+        await biblo.catalog.related(link)
+    [sent] = fake.api_requests("/search/query")
+    assert sent.url.path == "/v1/agencies/746100/search/query"
+    assert dict(sent.url.params) == {"author": "X Y"}
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/v1/agencies/763000/search/works?q=potter&type=creator",
+        "/v1/agencies/763000/content/pages/abc",
+        "/v1/agencies/763000/search/query",
+        "/v1/agencies/763000/search/query?title=Potter",
+        "https://example.com/v1/agencies/763000/series/abc",
+        "//example.com/v1/agencies/763000/series/abc",
+    ],
+)
+async def test_related_refuses_other_links(biblo: AsyncBiblo, fake: FakeBiblo, url: str) -> None:
+    with pytest.raises(UnsupportedLinkError):
+        await biblo.catalog.related(models.Link(type="SEARCH_SUGGESTION", url=url))
+    assert fake.api_requests("/v1/") == []
 
 
 async def test_libraries(biblo: AsyncBiblo) -> None:

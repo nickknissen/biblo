@@ -35,6 +35,9 @@ LOGIN = "login.bib.dk"
 USER, PIN = "0102031234", "1234"
 LIBRARY = "763000"
 PAGE = "2cc7760a-33ff-4268-b07a-d0d283dc88f4"  # the recorded content page
+# The recorded work's SERIES link, and the names its AUTHOR and NARRATOR links give.
+SERIES = "0b75d1ae84f09c571070addcf8a2bbc2a03e2c4d4250d22aaf223be965750e7a"
+BY = {"author": "Joanne K. Rowling", "narrator": "Jesper Christensen (f. 1948)"}
 APP_TYPES = ("biblo", "biblogo", "mybiblo")
 
 
@@ -268,6 +271,7 @@ class FakeBiblo:
             work: "work_all" if mit_biblo else "work",
             f"{work}/material-type-status": "availability",
             f"{work}/recommendations": "recommendations",
+            f"{lib}/series/{SERIES}": "series",
             f"{lib}/records/870970-basis:141629433": "record",
             external_work: "work_external",
             f"{external_work}/material-type-status": "availability_external",
@@ -286,6 +290,13 @@ class FakeBiblo:
                 return httpx.Response(200, json={"data": agency[0]})
         if method == "GET" and path == f"/v1/agencies/{LIBRARY}/search/works":
             return self._search(request)
+        if method == "GET" and path == f"{lib}/search/query":
+            for role in ("author", "narrator"):
+                if request.url.params.get(role) == BY[role]:
+                    return httpx.Response(200, json=fixture(f"by_{role}"))
+                if role in request.url.params:
+                    return httpx.Response(200, json={"data": []})
+            return _error(400, 1000, "VALIDATION", "✖ Invalid input")
 
         if path.startswith(f"/v1/agencies/{LIBRARY}/account") or path.startswith("/v1/user"):
             if (denied := self._check_bearer(request)) is not None:

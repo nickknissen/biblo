@@ -10,6 +10,13 @@ All notable changes to this project. The format follows
 
 - `biblo.helpers.person_name(name)`: a creator's name without the life dates library
   records add to it, e.g. "Mark Manson (f. 1984)" becomes "Mark Manson".
+- `catalog.by_author(name)` and `catalog.by_narrator(name)`: up to 10 works by an author or
+  read by a narrator, from the endpoint behind a work's AUTHOR and NARRATOR links, which the
+  spec doesn't list (#49).
+- `catalog.related(link)`: the works one of `Work.related`'s links leads to (author,
+  narrator, series or recommendations). Other links raise `UnsupportedLinkError`.
+- `catalog.series()` takes `catalogue=`.
+- `biblo related WORK_ID KIND` lists them, and `biblo work` points to each.
 
 ### Changed
 

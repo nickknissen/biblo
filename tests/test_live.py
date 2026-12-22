@@ -39,6 +39,17 @@ async def test_catalogue(live: AsyncBiblo) -> None:
         await live.catalog.suggest("harr")
 
 
+async def test_every_related_link_leads_to_works(live: AsyncBiblo) -> None:
+    """The AUTHOR and NARRATOR links' endpoint isn't in the spec: this notices if it goes."""
+    async with live:
+        work = await live.catalog.work("work-of:870970-basis:22252852")  # read by a narrator
+        kinds = {link.type for link in work.related or []}
+        assert kinds >= {"AUTHOR", "NARRATOR", "SERIES", "RECOMMENDATION"}
+        for link in work.related or []:
+            if link.type in ("AUTHOR", "NARRATOR", "SERIES", "RECOMMENDATION"):
+                assert await live.catalog.related(link), link.type
+
+
 async def test_all_catalogues_find_more_than_the_digital_one(live: AsyncBiblo) -> None:
     async with live:
         digital = await live.catalog.search("harry potter", limit=1)

@@ -12,7 +12,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, Unpack, cast
 
 from .. import models as m
-from .._base import catalogue_app_type, ids, material_facets
+from .._base import catalogue_app_type, ids, material_facets, related_target
 from ..exceptions import (
     BadRequestError,
     BibloError,
@@ -307,14 +307,62 @@ class Catalog(Resource):
             library_id=library_id,
         )
 
-    def series(self, series_id: str, library_id: str | None = None) -> builtins.list[m.WorkLight]:
-        """The works in a series, in order."""
+    def series(
+        self, series_id: str, library_id: str | None = None, *, catalogue: Catalogue = "digital"
+    ) -> builtins.list[m.WorkLight]:
+        """The works in a series, in order, from `catalogue` (see `types.Catalogue`)."""
         return self._client._get(
             list[m.WorkLight],
             f"{LIB}/series/{{seriesId}}",
             {"seriesId": series_id},
             library_id=library_id,
+            app_type=catalogue_app_type(catalogue),
         )
+
+    def by_author(
+        self, name: str, library_id: str | None = None, *, catalogue: Catalogue = "digital"
+    ) -> builtins.list[m.WorkLight]:
+        """Up to 10 works by the author `name`, as a work's AUTHOR link names them (e.g.
+        "Joanne K. Rowling"), from `catalogue`. The API takes no paging.
+
+        It matches the author, not the text: unlike `search(name, by="creator")`, it finds
+        no works about them. Give the name as the link does: one with life dates, such as
+        "Name (f. 1948)", matches other works than the bare name."""
+        return self._by("author", name, library_id, catalogue)
+
+    def by_narrator(
+        self, name: str, library_id: str | None = None, *, catalogue: Catalogue = "digital"
+    ) -> builtins.list[m.WorkLight]:
+        """Up to 10 audiobooks read by `name`, as a work's NARRATOR link names them, from
+        `catalogue`. See `by_author`."""
+        return self._by("narrator", name, library_id, catalogue)
+
+    def _by(
+        self, role: str, name: str, library_id: str | None, catalogue: Catalogue
+    ) -> builtins.list[m.WorkLight]:
+        # Not in the spec: the endpoint behind a work's AUTHOR and NARRATOR links.
+        return self._client._get(
+            list[m.WorkLight],
+            f"{LIB}/search/query",
+            params={role: name},
+            library_id=library_id,
+            app_type=catalogue_app_type(catalogue),
+        )
+
+    def related(
+        self, link: m.Link, *, catalogue: Catalogue = "digital"
+    ) -> builtins.list[m.WorkLight]:
+        """The works one of `Work.related`'s links lists: more by the author or narrator
+        (`by_author`, `by_narrator`), the rest of the series (`series`) or works like this
+        one (`recommendations`), from `catalogue`, at the library the link names.
+
+        Raises UnsupportedLinkError, sending nothing, for any other link."""
+        kind, library_id, value = related_target(link.url)
+        if kind == "series":
+            return self.series(value, library_id, catalogue=catalogue)
+        if kind == "recommendations":
+            return self.recommendations(value, library_id, catalogue=catalogue)
+        return self._by(kind, value, library_id, catalogue)
 
     def record(self, record_id: str, library_id: str | None = None) -> m.Record:
         return self._client._get(

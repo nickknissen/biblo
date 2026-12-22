@@ -85,6 +85,7 @@ default.
 | `biblo auth login` / `status` / `logout` / `token` | your session |
 | `biblo search QUERY` | `--ebook`, `--audiobook`, `--podcast`, `--magazine`, `--language dan`, `--by title`, `-f subjects=krimi`, `--catalogue all` |
 | `biblo work WORK_ID` | description, availability and the records (editions) to borrow or reserve; `--catalogue all` lists printed books and CDs too |
+| `biblo related WORK_ID KIND` | more by the work's `author` or `narrator` (up to 10), the rest of its `series`, or `recommendations` |
 | `biblo borrow RECORD_ID` | borrow an e-book, audiobook or podcast |
 | `biblo loans` / `biblo renew [--all]` | your loans |
 | `biblo reservations` / `reserve` / `cancel` | reservations; `reserve` picks up at your account's branch unless `--branch` says otherwise; `--days` must be one the library offers |
@@ -140,7 +141,7 @@ The client groups the API:
 
 | | |
 | --- | --- |
-| `catalog` | `search`, `iter_search`, `facets`, `suggest`, `work`, `availability`, `record`, `records_status`, `holdings`, `series`, `recommendations`, `reviews`, `sample` |
+| `catalog` | `search`, `iter_search`, `facets`, `suggest`, `work`, `availability`, `record`, `records_status`, `holdings`, `series`, `recommendations`, `by_author`, `by_narrator`, `related`, `reviews`, `sample` |
 | `loans` | `list`, `borrow`, `renew`, `borrow_physical`, `return_physical` |
 | `reservations` | `list`, `create`, `update`, `cancel`, `convert` |
 | `account` | `get`, `update`, `quotas`, `fees`, `change_pincode` |
@@ -172,9 +173,16 @@ the library you logged in at. Every method also takes `library_id=`.
 online audiobooks, podcasts, magazines) by default. Pass `catalogue="children"` for Biblo
 GO's children's part of it, or `catalogue="all"` for what Mit Biblo shows: printed books,
 CDs and the rest of the shelves too. `catalog.search`, `iter_search`, `facets`, `suggest`,
-`work`, `availability`, `recommendations`, `content.known_pages`, `page`, `page_element` and
-`favorites.list` take it. `"all"` is mostly but not strictly a superset: a work can list a
-digital edition under `"digital"` that it leaves out under `"all"`.
+`work`, `availability`, `recommendations`, `series`, `by_author`, `by_narrator`, `related`,
+`content.known_pages`, `page`, `page_element` and `favorites.list` take it. `"all"` is mostly
+but not strictly a superset: a work can list a digital edition under `"digital"` that it
+leaves out under `"all"`.
+
+**Related works.** A work's `related` holds links to more by its author and narrator, the rest
+of its series and works like it. `catalog.related(link)` lists the works one leads to.
+`by_author(name)` and `by_narrator(name)` match the person, not the text, so unlike
+`search(name, by="creator")` they find no works about them; they return up to 10 works. Pass
+names as the links give them: "Name (f. 1948)" finds other works than "Name".
 
 **Sessions.** Give the client a `storage` and it saves the tokens after login and every
 refresh: `FileTokenStorage`, `MemoryTokenStorage`, or your own `TokenStorage`

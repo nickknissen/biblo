@@ -9,6 +9,10 @@ SearchBy = Literal["all", "subject", "creator", "title"]
 
 SampleFormat = Literal["epub", "mp3"]
 
+Related = Literal["author", "narrator", "series", "recommendations"]
+"""A list of works a work links to in `Work.related`: more by its author or narrator, the rest
+of its series, or works like it."""
+
 Material = Literal["ebook", "audiobook", "podcast", "magazine"]
 """A format to search for with `material=`: e-books, online audiobooks, podcasts or online
 magazines. biblo sends the catalogue's own facet value for it (e.g. "lydbog (online)")."""

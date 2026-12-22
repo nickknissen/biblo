@@ -106,6 +106,38 @@ def test_work_in_all_catalogues_lists_printed_editions(run: Run, fake: FakeBiblo
     assert {r.headers["x-app-type"] for r in fake.api_requests("/works/")} == {"mybiblo"}
 
 
+def test_work_points_to_its_related_lists(run: Run) -> None:
+    work_id = "work-of:870970-basis:22252852"
+    code, out, err = run("work", work_id, "-l", LIBRARY)
+    assert code == 0, err
+    assert f"More by Joanne K. Rowling: biblo related {work_id} author" in out
+    assert f"More read by Jesper Christensen: biblo related {work_id} narrator" in out
+    assert f"The series Harry Potter: biblo related {work_id} series" in out
+    assert f"Works like this: biblo related {work_id} recommendations" in out
+
+
+def test_related_lists_the_works_a_link_leads_to(run: Run, fake: FakeBiblo) -> None:
+    work_id = "work-of:870970-basis:22252852"
+    code, out, err = run("related", work_id, "narrator", "-l", LIBRARY)
+    assert code == 0, err
+    assert "Harry Potter og fangen fra Azkaban" in out
+    assert dict(fake.api_requests("/search/query")[-1].url.params) == {
+        "narrator": "Jesper Christensen (f. 1948)"
+    }
+
+    code, out, _ = run("related", work_id, "series", "-l", LIBRARY, "--json")
+    assert [w["title"] for w in json.loads(out)][0] == "Harry Potter og de vises sten"
+
+
+def test_related_without_that_link_or_with_a_bad_kind_fails(run: Run) -> None:
+    code, _, err = run("related", EXTERNAL_WORK, "narrator", "-l", LIBRARY)
+    assert code == 1
+    assert "has no narrator link" in err
+    code, _, err = run("related", EXTERNAL_WORK, "publisher", "-l", LIBRARY)
+    assert code == 2
+    assert "KIND must be author, narrator, series or recommendations" in err
+
+
 def test_work_lent_elsewhere_links_there_instead_of_borrow(run: Run) -> None:
     code, out, err = run("work", EXTERNAL_WORK, "-l", LIBRARY)
     assert code == 0, err

@@ -40,6 +40,7 @@ FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 LIBRARY = "763000"  # Vejle Bibliotekerne
 WORK = "work-of:870970-basis:22252852"  # Harry Potter og De Vises Sten
 RECORD = "870970-basis:141629433"  # ... its e-book
+SERIES = "0b75d1ae84f09c571070addcf8a2bbc2a03e2c4d4250d22aaf223be965750e7a"  # ... Harry Potter
 PAGE = "2cc7760a-33ff-4268-b07a-d0d283dc88f4"  # Biblo's "Opdag" (known-pages' explore)
 ELEMENT = "946be7d1-09e1-4b16-8c9d-aa194d4e39aa"  # ... its "Populære titler" grid
 EXTERNAL_WORK = "work-of:850160-katalog:990004275700907386"  # The Undoing Project
@@ -63,6 +64,13 @@ ENDPOINTS = {
     "page": (f"/v1/agencies/{{agencyId}}/content/pages/{PAGE}", {}),
     "page_element": (f"/v1/agencies/{{agencyId}}/content/pages/{PAGE}/elements/{ELEMENT}", {}),
     "recommendations": (f"/v1/agencies/{{agencyId}}/works/{WORK}/recommendations", {}),
+    # The work's other related links: its AUTHOR, NARRATOR and SERIES.
+    "by_author": ("/v1/agencies/{agencyId}/search/query", {"author": "Joanne K. Rowling"}),
+    "by_narrator": (
+        "/v1/agencies/{agencyId}/search/query",
+        {"narrator": "Jesper Christensen (f. 1948)"},
+    ),
+    "series": (f"/v1/agencies/{{agencyId}}/series/{SERIES}", {}),
     # The same work and search as Mit Biblo sees them: print and CDs too (catalogue="all").
     "search_all": (
         "/v1/agencies/{agencyId}/search/works",
