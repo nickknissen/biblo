@@ -162,7 +162,8 @@ value)`, for an app that wants to report them; `error` never holds the value.
 the models: `days_until_due(loan)` and `is_overdue(loan)` (by the due date in Danish time),
 `is_ready_for_pickup(reservation)`, `edition(work, "EBOOKS")` (a work's first edition in a
 material category), `external_lender(record)` (an `ExternalLender(source, url)`: who lends
-a record outside Biblo, e.g. eReolen Global through OverDrive, and where) and `work_url(work_id)` (its page on bibliotek.dk).
+a record outside Biblo, e.g. eReolen Global through OverDrive, and where), `work_url(work_id)` (its page on bibliotek.dk) and `person_name(name)` (a creator's name without the
+life dates records add, "Mark Manson (f. 1984)" → "Mark Manson").
 
 **Libraries.** Calls default to the library given to the client; account calls default to
 the library you logged in at. Every method also takes `library_id=`.

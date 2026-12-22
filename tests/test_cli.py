@@ -331,6 +331,16 @@ def test_renew_judges_each_loan_by_whether_the_answer_lists_it(
     assert "p-loan-2: not renewed" in err
 
 
+def test_names_are_shown_without_life_dates(run: Run, logged_in: None) -> None:
+    code, out, err = run("favorites")
+    assert code == 0, err
+    assert "Mark Manson" in out
+    assert "(f. 1984)" not in out
+
+    code, out, _ = run("favorites", "--json")
+    assert "Mark Manson (f. 1984)" in out  # --json passes the data on as sent
+
+
 @pytest.mark.usefixtures("physical_loans")
 def test_renew_prints_renewal_status_as_is(run: Run, fake: FakeBiblo, logged_in: None) -> None:
     fake.renewal_status = ["SOMETHING_UNKNOWN"]

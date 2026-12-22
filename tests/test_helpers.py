@@ -4,6 +4,8 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import pytest
+
 from biblo.helpers import (
     days_until_due,
     due_day,
@@ -11,6 +13,7 @@ from biblo.helpers import (
     external_lender,
     is_overdue,
     is_ready_for_pickup,
+    person_name,
     work_url,
 )
 from biblo.models import ListedLoan, Record, ReservationItem, Work
@@ -112,6 +115,30 @@ def test_work_url_keeps_colons() -> None:
         == "https://bibliotek.dk/work/work-of:870970-basis:22252852"
     )
     assert work_url("work-of:a b/c") == "https://bibliotek.dk/work/work-of:a%20b%2Fc"
+
+
+@pytest.mark.parametrize(
+    ("name", "bare"),
+    [
+        ("Mark Manson (f. 1984)", "Mark Manson"),
+        ("Daniel Kahneman (1934-)", "Daniel Kahneman"),
+        ("H.C. Andersen (1805-1875)", "H.C. Andersen"),
+        ("Name (f. 1972-02-05)", "Name"),
+        ("Name (d. 2020)", "Name"),
+        ("Hanna Lützen", "Hanna Lützen"),
+        ("Prince (musiker)", "Prince (musiker)"),
+        ("Bog (2. udgave)", "Bog (2. udgave)"),
+        ("Name (f. 1984) og andre", "Name (f. 1984) og andre"),
+    ],
+)
+def test_person_name_drops_only_life_dates(name: str, bare: str) -> None:
+    assert person_name(name) == bare
+
+
+def test_person_name_cleans_recorded_creators() -> None:
+    creators = [c for w in fixture("favorites")["data"] for c in w["creators"]]
+    assert "Mark Manson (f. 1984)" in creators
+    assert "(f. " not in " ".join(person_name(c) for c in creators)
 
 
 def test_external_lender_names_who_lends_a_record_and_where() -> None:

@@ -13,7 +13,7 @@ from ..exceptions import (
     PickupBranchRequiredError,
 )
 from ..helpers import is_ready_for_pickup
-from ._output import console, day, due, join, print_json, success, table, warn
+from ._output import console, day, due, join, people, print_json, success, table, warn
 from ._state import JsonOption, LibraryOption, UsageError, client, resolve_branch
 
 DIGITAL_CATEGORIES = ("EBOOKS", "AUDIO_BOOKS_ONLINE", "PODCASTS")
@@ -100,7 +100,7 @@ def loans(library: LibraryOption = None, as_json: JsonOption = False) -> None:
         renew = "" if loan.is_renewable is not False else " [dim](not renewable)[/dim]"
         lent = " [dim](from another library)[/dim]" if loan.type == "interLibrary" else ""
         t.add_row(
-            r.title, r.author or "", r.material_type.display + lent, due(loan) + renew, loan.id
+            r.title, people([r.author]), r.material_type.display + lent, due(loan) + renew, loan.id
         )
     console.print(t)
 
@@ -351,7 +351,7 @@ def favorites_list(ctx: typer.Context, as_json: JsonOption = False) -> None:
     for w in found:
         t.add_row(
             w.title,
-            join(w.creators),
+            people(w.creators),
             join(m.display for m in w.material_types),
             f"[dim]{w.id}[/dim]",
         )

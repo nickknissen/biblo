@@ -7,7 +7,7 @@ from rich.markup import escape
 
 from ..helpers import external_lender
 from ..types import SEARCH_FILTER_PARAMS, Catalogue, Material, SearchBy, SearchFilters
-from ._output import console, join, print_json, table
+from ._output import console, join, people, print_json, table
 from ._state import JsonOption, LibraryOption, UsageError, client
 
 CatalogueOption = Annotated[
@@ -86,7 +86,7 @@ def search(
             series = join(join([s.title, s.number_in_series], " ") for s in w.series)
             title += f" [dim]({series})[/dim]"
         formats_text = join(m.display for m in w.material_types)
-        t.add_row(title, join(w.creators), w.work_year or "", formats_text, f"[dim]{w.id}[/dim]")
+        t.add_row(title, people(w.creators), w.work_year or "", formats_text, f"[dim]{w.id}[/dim]")
     console.print(t)
 
 
@@ -132,7 +132,7 @@ def work(
         return
     console.print(f"[bold]{w.title}[/bold]")
     if w.creators:
-        console.print(join(w.creators))
+        console.print(people(w.creators))
     facts = join(
         [w.details.year, w.details.publisher, w.details.extent, join(w.details.languages)], " · "
     )
