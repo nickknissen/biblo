@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from biblo.helpers import (
+    cover_id,
     days_until_due,
     due_day,
     edition,
@@ -139,6 +140,37 @@ def test_person_name_cleans_recorded_creators() -> None:
     creators = [c for w in fixture("favorites")["data"] for c in w["creators"]]
     assert "Mark Manson (f. 1984)" in creators
     assert "(f. " not in " ".join(person_name(c) for c in creators)
+
+
+COVER = "https://fbiinfo-present.dbc.dk/images/ydF9rP7ARdGDtX6ng3HnWg/960px!"
+
+
+def test_cover_id_survives_a_new_signature() -> None:
+    old, new = COVER + "AUYFKWOJhOkVyold", COVER + "AUbG4F1J4YkVRnew"
+    assert cover_id(old) == cover_id(new) == "ydF9rP7ARdGDtX6ng3HnWg"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        None,
+        "",
+        "https://example.com/images/ydF9rP7ARdGDtX6ng3HnWg/960px!sig",
+        "http://fbiinfo-present.dbc.dk/images/ydF9rP7ARdGDtX6ng3HnWg/960px!sig",
+        "https://fbiinfo-present.dbc.dk/other/ydF9rP7ARdGDtX6ng3HnWg/960px!sig",
+        "https://fbiinfo-present.dbc.dk/images/",
+    ],
+)
+def test_cover_id_is_none_for_other_urls(url: str | None) -> None:
+    assert cover_id(url) is None
+
+
+def test_cover_id_tells_editions_apart() -> None:
+    work = Work.model_validate(fixture("work_all")["data"])
+    ids = [cover_id(r.cover_url) for r in work.variations]
+    assert None not in ids
+    assert len(set(ids)) == len(ids)
+    assert cover_id(work.cover_url) == ids[0]
 
 
 def test_external_lender_names_who_lends_a_record_and_where() -> None:
