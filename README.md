@@ -163,8 +163,14 @@ value)`, for an app that wants to report them; `error` never holds the value.
 the models: `days_until_due(loan)` and `is_overdue(loan)` (by the due date in Danish time),
 `is_ready_for_pickup(reservation)`, `edition(work, "EBOOKS")` (a work's first edition in a
 material category), `external_lender(record)` (an `ExternalLender(source, url)`: who lends
-a record outside Biblo, e.g. eReolen Global through OverDrive, and where), `work_url(work_id)` (its page on bibliotek.dk) and `person_name(name)` (a creator's name without the
-life dates records add, "Mark Manson (f. 1984)" → "Mark Manson").
+a record outside Biblo, e.g. eReolen Global through OverDrive, and where), `work_url(work_id)` (its page on bibliotek.dk), `person_name(name)` (a creator's name without the
+life dates records add, "Mark Manson (f. 1984)" → "Mark Manson") and `cover_id(cover_url)`
+(the image id in a cover URL).
+
+**Covers.** A `cover_url` is signed for one size, at most 960 px (covers are about 510×680):
+another size, or `?width=`, gets the same picture or an error, so shrink covers yourself.
+The signature expires after a month or two, and the API then returns the same image with a
+new one, so don't keep cover URLs: cache covers under `cover_id(url)`, which stays the same.
 
 **Libraries.** Calls default to the library given to the client; account calls default to
 the library you logged in at. Every method also takes `library_id=`.

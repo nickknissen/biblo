@@ -20,6 +20,7 @@ from .models import Loan, Record, ReservationItem, Work
 
 __all__ = [
     "ExternalLender",
+    "cover_id",
     "days_until_due",
     "due_day",
     "edition",
@@ -107,6 +108,22 @@ def external_lender(record: Record) -> ExternalLender | None:
         return None
     source = next(iter(record.source or []), None) or external.origin
     return ExternalLender(source, external.url)
+
+
+_COVER = re.compile(r"https://fbiinfo-present\.dbc\.dk/images/([A-Za-z0-9_-]+)/")
+
+
+def cover_id(cover_url: str | None) -> str | None:
+    """The image id in a `cover_url`, e.g. "ydF9rP7ARdGDtX6ng3HnWg"; None for no URL or one
+    from elsewhere.
+
+    Cover URLs are signed and the signature expires after a month or two, when the API
+    returns the same image with a new one, so key a cover cache on this id, not the URL.
+    Each edition (`Record`) has its own id; a work's cover is its first edition's. The URL
+    only serves the size it was signed for: a smaller cover has to be shrunk locally.
+    """
+    match = _COVER.match(cover_url or "")
+    return match[1] if match else None
 
 
 _LIFE_DATES = re.compile(r"\s+\((?:(?:f|d)\.\s*)?\d{4}(?:-\d{2}-\d{2})?(?:\s*-\s*(?:\d{4})?)?\)$")

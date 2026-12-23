@@ -6,6 +6,12 @@ All notable changes to this project. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `biblo.helpers.cover_id(cover_url)`: the image id in a cover URL, which stays the same
+  when the URL's signature expires and the API signs it anew, so covers can be cached under
+  it (#50). The README says what cover URLs allow.
+
 ## [0.6.0] - 2026-12-23
 
 ### Added
